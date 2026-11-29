@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2026-11-29T12:51:17+00:00",
-  "station_last_received_utc": "2026-11-29T12:50:47+00:00",
+  "fetched_at_utc": "2026-11-29T13:01:11+00:00",
+  "station_last_received_utc": "2026-11-29T13:00:50+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
-    "windDirection": 163,
+    "windDirection": 155,
     "forecastOverview": [
       {
         "date": "2026-11-29",
@@ -11,7 +11,7 @@
           "weatherCode": 14,
           "weatherDesc": "",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
-          "temp": 4,
+          "temp": 3,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
@@ -24,19 +24,19 @@
           "rainInInches": 0.0
         },
         "evening": {
-          "weatherCode": 14,
-          "weatherDesc": "Overcast",
-          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
-          "temp": 0,
-          "chanceofrain": 0,
-          "rainInInches": 0.0
-        },
-        "night": {
           "weatherCode": 74,
           "weatherDesc": "Light Snow",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/PatchyLightSnow.png",
           "temp": 1,
-          "chanceofrain": 38,
+          "chanceofrain": 23,
+          "rainInInches": 0.0
+        },
+        "night": {
+          "weatherCode": 32,
+          "weatherDesc": "Sprinkles",
+          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
+          "temp": 1,
+          "chanceofrain": 49,
           "rainInInches": 0.0
         }
       }
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "-2",
     "temperature": "0",
     "hiTemp": "1",
-    "hiTempDate": 1795955837033,
+    "hiTempDate": 1795955831084,
     "loTemp": "-68",
-    "loTempDate": 1795917317033,
+    "loTempDate": 1795917311084,
     "wind": "3",
     "gust": "7",
-    "gustAt": 1795955597033,
-    "humidity": "89",
+    "gustAt": 1795955591084,
+    "humidity": "90",
     "rain": "0.0",
     "seasonalRain": "642.4",
-    "barometer": "1026.7",
+    "barometer": "1026.6",
     "barometerTrend": "Falling Slowly",
-    "lastReceived": 1795956647000,
+    "lastReceived": 1795957250000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1795956647000,
+    "lastReceived": 1795957250000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -95,9 +95,9 @@
         "sensorDataTypeId": 14,
         "sensorDataName": "Hum",
         "displayName": "Hum",
-        "reportedValue": 89,
-        "value": 89,
-        "convertedValue": "89",
+        "reportedValue": 90,
+        "value": 90,
+        "convertedValue": "90",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -147,9 +147,9 @@
         "sensorDataTypeId": 17,
         "sensorDataName": "Wind Direction",
         "displayName": "Wind Direction",
-        "reportedValue": 163,
-        "value": 163,
-        "convertedValue": "163",
+        "reportedValue": 155,
+        "value": 155,
+        "convertedValue": "155",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -199,9 +199,9 @@
         "sensorDataTypeId": 56,
         "sensorDataName": "10 Min High Wind Speed",
         "displayName": "10 Min High Wind Speed",
-        "reportedValue": 6,
-        "value": 6,
-        "convertedValue": "6",
+        "reportedValue": 5,
+        "value": 5,
+        "convertedValue": "5",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1026.7,
-        "value": 1026.7,
-        "convertedValue": "1026.7",
+        "reportedValue": 1026.6,
+        "value": 1026.6,
+        "convertedValue": "1026.6",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -500,8 +500,8 @@
         "sensorDataTypeId": null,
         "sensorDataName": "Low Bar",
         "displayName": null,
-        "reportedValue": 1026.6,
-        "value": 1026.6,
+        "reportedValue": 1026.5,
+        "value": 1026.5,
         "convertedValue": null,
         "depthLabel": null,
         "category": null,
@@ -656,8 +656,8 @@
         "sensorDataTypeId": null,
         "sensorDataName": "Low Bar Time",
         "displayName": null,
-        "reportedValue": 1344,
-        "value": 1344,
+        "reportedValue": 1356,
+        "value": 1356,
         "convertedValue": null,
         "depthLabel": null,
         "category": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 78.8,
+          "DAY": 0.0,
           "YEAR": 642.4
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "78.8",
+          "DAY": "0.0",
           "YEAR": "642.4"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
