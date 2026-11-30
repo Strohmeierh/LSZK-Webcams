@@ -995,8 +995,9 @@ function startBrowser(t, opts) {
 const perfFetches = (env) => env.fetchUrls.filter((u) => u.startsWith('perf/')).length;
 const shown = (env) => text(env.content.innerHTML);
 // Sichtbarer Text der Kurzzeile: ohne den Zusatz «Richtwert AFM» (damit die boot-Tests nicht von TEASER_AFM_TAG
-// abhängen) und ohne die versteckten Hinweiswörter für Screenreader
-const teaserText = (env) => text(env.teaser.innerHTML.replace(/<span class="perf-(?:t-tag|sr)">[^<]*<\/span>/g, '')).trim();
+// abhängen) und ohne die versteckten Hinweiswörter für Screenreader. text() setzt für jedes Tag ein Leerzeichen; das
+// Komma hinter der Rollstrecke (amber, VERSION 10) steht im HTML direkt hinter </b>, darum « ,» zurück zu «,».
+const teaserText = (env) => text(env.teaser.innerHTML.replace(/<span class="perf-(?:t-tag|sr)">[^<]*<\/span>/g, '')).replace(/ ,/g, ',').trim();
 // Wahl wie im Browser: value des bestehenden <select> setzen, dann change auf #perf-sel
 function choose(env, id) {
   const s = env.sel.querySelector('select');
@@ -1220,13 +1221,46 @@ test('boot: Der Takt schreibt die Karte neu, das Auswahlfeld nicht (gleicher Kno
   // Neuer Messwert mit anderem Ergebnis: Karte und Kurzzeile neu, die Auswahl bleibt derselbe Knoten
   env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 25, qnhHpa: 1015, windDir: 214, windKt: 10 }));     // K6
   await settle();
-  assert.equal(teaserText(env), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m · Landung 288 m');
+  // beide Phasen amber: Rollstrecke und Strecke über 15 m (VERSION 10)
+  assert.equal(teaserText(env), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m, über 15 m 560 m · Landung 288 m, über 15 m 533 m');
   assert.ok(env.teaser.innerHTML.includes('<b class="perf-amber">375&nbsp;m</b>'));
+  assert.ok(env.teaser.innerHTML.includes('<span class="perf-t-ph"><span class="perf-nw">Start <b class="perf-amber">375&nbsp;m</b>,</span> ' +
+    '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">560&nbsp;m</b><span class="perf-sr"> (länger als verfügbar)</span></span></span>'), env.teaser.innerHTML);
   assert.equal(env.writesBy['perf-sel'], w['perf-sel']);
   assert.equal(env.selectNodes, nodes0);
   assert.equal(env.sel.querySelector('select'), node);
   assert.equal(env.box.style.display, 'block');
   assert.equal(env.writesBy['perf-box'], undefined, 'die Box selbst wird nie geschrieben');
+});
+
+test('boot: Orange-Fall (VERSION 10, Live-Fall P2008JC) – Kurzzeile mit Strecke über 15 m; ohne Farbe verschwindet sie wieder, Rot unverändert', async (t) => {
+  // P2008JC mit den ausgelieferten Daten wie live am 30.11.2026: Piste 30, Landung 286 m, über 15 m 635 m, verfügbar 520 m
+  const env = startBrowser(t, { store: { 'lszk-perf-aircraft': 'p2008' }, files: { 'perf/aircraft/p2008.json': readJson('perf/aircraft/p2008.json') } });
+  await settle();
+  env.win.LszkPerf.update(wxPfa({ tempC: 2, qnhHpa: 1020, windDir: 300, windKt: 2 }));
+  await settle();
+  assert.equal(teaserText(env), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, über 15 m 635 m');
+  assert.ok(env.teaser.innerHTML.endsWith(' · <span class="perf-t-ph"><span class="perf-nw">Landung <b class="perf-amber">286&nbsp;m</b>,</span> ' +
+    '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">635&nbsp;m</b><span class="perf-sr"> (länger als verfügbar)</span></span></span></span>'), env.teaser.innerHTML);
+  assert.ok(shown(env).includes('Landung 286 m 635 m 520 m'), shown(env));
+  // die Seite bekommt die Regel für die Phase amber mit dem übrigen CSS
+  assert.ok(env.styles.some((s) => s.textContent.includes('.perf-t-ph { display: inline-block; }')), 'CSS .perf-t-ph');
+  // Gegenwind auf Piste 12 (625 m für die Landung): ohne Farbe, keine Strecke über 15 m mehr in der Kurzzeile
+  env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 2, qnhHpa: 1020, windDir: 124, windKt: 8 }));
+  await settle();
+  assert.equal(env.teaser.innerHTML, '<span class="perf-t-head">Tecnam P2008JC · Piste&nbsp;12</span>' +
+    '<span class="perf-t-row">Rollstrecke: <span class="perf-nw">Start <b>197&nbsp;m</b></span> · <span class="perf-nw">Landung <b>239&nbsp;m</b></span></span>');
+  // wieder amber, dann Wechsel zur Tecnam P2010, windstill 50 °C (T4): zweimal rot wie bisher, ohne «über 15 m»
+  env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 2, qnhHpa: 1020, windDir: 300, windKt: 2 }));
+  await settle();
+  assert.ok(teaserText(env).endsWith('Landung 286 m, über 15 m 635 m'), teaserText(env));
+  choose(env, 'p2010');
+  await settle();
+  env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 50, qnhHpa: 1013.25, windDir: null, windKt: 0 }));
+  await settle();
+  assert.equal(teaserText(env), 'Tecnam P2010 · windstill Rollstrecke: Start 637 m · Landung 526 m');
+  assert.ok(!env.teaser.innerHTML.includes('über 15') && !env.teaser.innerHTML.includes('perf-t-ph'), env.teaser.innerHTML);
+  assert.equal((env.teaser.innerHTML.match(/<span class="perf-sr"> \(Rollstrecke länger als verfügbar\)<\/span>/g) || []).length, 2);
 });
 
 test('boot: Auf- und Zuklappen der Kurzzeile gemerkt (lszk-perf-open), beim Start wiederhergestellt, Standard zu', async (t) => {
@@ -1312,7 +1346,7 @@ test('boot: Wechsel Cessna ↔ Tecnam, Wahl erst nach erfolgreichem Laden gespei
   assert.equal(env.store['lszk-perf-aircraft'], 'p2010');
   assert.ok(shown(env).includes('Start 409 m 744 m') && shown(env).includes("1'160 kg"), shown(env));
   assert.ok(shown(env).includes('Start · AFM, Section 5, Ziffer 7, Seite APV5-8') && shown(env).includes(ui.TEXT.advice));
-  assert.equal(teaserText(env), 'Tecnam P2010 · Piste 30 Rollstrecke: Start 409 m · Landung 423 m');
+  assert.equal(teaserText(env), 'Tecnam P2010 · Piste 30 Rollstrecke: Start 409 m, über 15 m 744 m · Landung 423 m, über 15 m 897 m');
   assert.equal(env.sel.querySelector('select'), node);
   assert.equal(env.writesBy['perf-sel'], selWrites);
   choose(env, 'c172d');

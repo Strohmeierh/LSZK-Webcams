@@ -17,8 +17,9 @@
    Beim Verlassen die volle Prüfung: leer heisst Höchstgewicht, unter der Untergrenze Fehler.
    Fehlen Box und Kurzzeile (alte Seite aus dem Cache), erscheint wie bisher nur die Karte.
    Die Kurzzeile zeigt Muster, Piste und die Rollstrecke für Start und Landung; die Farbe der Zahl folgt dem
-   schlimmsten Fall der Karte. Nässe und Hinweise stehen nur in der aufgeklappten Karte. Platzstatus und Sperre zeigt
-   die Ampel der Seite, die Karte nicht.
+   schlimmsten Fall der Karte. Ist nur die Strecke über 15 m länger als verfügbar (amber), nennt die Kurzzeile sie
+   dazu. Nässe und Hinweise stehen nur in der aufgeklappten Karte. Platzstatus und Sperre zeigt die Ampel der Seite,
+   die Karte nicht.
    Grundsatz: lieber kein Wert als ein falscher. Ohne gültige, frische Messwerte keine Zahlen, auch nicht in der
    Kurzzeile.
    Gezeigt wird nur die Piste mit Gegenwind. Nass gilt die Piste bei einer FGZO-Meldung ungleich DRY oder bei Regen.
@@ -26,6 +27,9 @@
    die Eingabe blau als Zeile bzw. Spalte zwischen den zwei Tabellenwerten, im Schnittpunkt fett der Wert dafür.
    VERSION 9 (Wunsch des Benutzers vom 21.11.2026): «≈» auch bei Werten, die erst ab der achten Nachkommastelle von vier
    Stellen abweichen (Gewichtszeilen).
+   VERSION 10 (Wunsch des Benutzers vom 30.11.2026): Im Fall amber nennt die Kurzzeile neben der Rollstrecke auch die
+   Strecke über 15 m, beide Zahlen amber («Landung 286 m, über 15 m 635 m»). Vorher war nur die Rollstrecke gefärbt,
+   der Grund dafür nicht sichtbar.
    Browser: window.LszkPerf = { update, version, _tick }. Node: reine Funktionen für die Tests.
    VERSION gleich dem ?v= in index.html und in perf/perf.js halten.
    Browsercode in ES2015, ohne Optional Chaining, Nullish Coalescing und Lookbehind. */
@@ -38,7 +42,7 @@
 }(typeof self !== 'undefined' ? self : this, function (core) {
   'use strict';
 
-  var VERSION = 9;
+  var VERSION = 10;
 
   var STALE_MIN = 45;          // Messwerte älter: keine Zahlen
   var FUTURE_MIN = 5;          // Messzeit weiter in der Zukunft: keine Zahlen
@@ -107,7 +111,9 @@
   };
 
   // Kurzzeile unter der Ampel: Zustände ohne Zahlen, Wörter im Kopf, Zeile mit der Rollstrecke und die versteckten
-  // Hinweiswörter für Screenreader (ohne Satzpunkt, ohne HTML)
+  // Hinweiswörter für Screenreader (ohne Satzpunkt, ohne HTML). srRed steht hinter der Rollstrecke, srAmber hinter der
+  // sichtbaren Strecke über 15 m (VERSION 10; vorher «(Strecke über 15 m länger als verfügbar)» hinter der Rollstrecke,
+  // das hätte «über 15 m» jetzt doppelt vorgelesen).
   var TEASER = {
     title: 'Start- und Landestrecke',
     internal: 'Rechenfehler – keine Berechnung',
@@ -131,7 +137,7 @@
     roll: 'Rollstrecke',
     noValue: 'kein Wert',
     srRed: '(Rollstrecke länger als verfügbar)',
-    srAmber: '(Strecke über 15 m länger als verfügbar)'
+    srAmber: '(länger als verfügbar)'
   };
 
   // Feldnamen stammen aus dem Adapter bzw. dem Kern, nie aus Daten; unbekannte heissen «Messwert»
@@ -244,7 +250,8 @@
     // display:block auf dem summary blendet das Dreieck aus (Safari: ::-webkit-details-marker); Flex sitzt im inneren span,
     // weil display:flex direkt auf <summary> in älterem Safari nicht greift.
     '.perf-box { max-width: 1600px; margin: 0 auto 16px; }',
-    // Flach: wenig Innenabstand und enge Zeilenhöhe; am iPhone (375/393 px) zwei Zeilen, am Desktop eine
+    // Flach: wenig Innenabstand und enge Zeilenhöhe; am iPhone (375/393 px) zwei Zeilen, mit der Strecke über 15 m
+    // (amber, VERSION 10) drei, am Desktop eine
     '.perf-teaser { display: block; list-style: none; cursor: pointer; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 6px 12px; }',
     '.perf-teaser::-webkit-details-marker { display: none; }',
     '.perf-teaser:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }',
@@ -261,6 +268,10 @@
     '.perf-t-tag { color: var(--text-muted); font-weight: 400; }',
     '.perf-t-state { color: #f87171; }',
     '.perf-t-load { color: var(--text-muted); }',
+    // Phase mit der Strecke über 15 m (amber, VERSION 10): steht als Ganzes auf einer Zeile (inline-block). Nur wenn sie
+    // allein breiter ist als die Zeile, bricht sie zwischen ihren zwei nicht umbrechenden Teilen um, statt die Seite
+    // seitlich zu schieben.
+    '.perf-t-ph { display: inline-block; }',
     // Nur für Screenreader: Hinweiswort hinter einer gefärbten Zahl (sichtbar ändert sich nichts)
     '.perf-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }',
     '@media (hover: hover) {',
@@ -1420,26 +1431,38 @@
      Zahlen nur im Zustand result, also genau dann, wenn die Karte Pistenblöcke zeigt. Je Phase die Rollstrecke, bei
      mehreren gerechneten Pisten die grösste («bis …», falls verschieden). Die Farbe zeigt den schlimmsten Fall aller
      gerechneten Pisten wie die Karte: rot, wenn eine Rollstrecke länger ist als verfügbar, sonst amber, wenn eine
-     Strecke über 15 m länger ist als verfügbar; dahinter ein verstecktes Hinweiswort für Screenreader. Fehlt einer
-     Piste der Wert, steht «kein Wert». Keine Vorbehaltszeilen: Nässe und Hinweise stehen nur in der aufgeklappten
-     Karte. Farben nur über Klassen. */
+     Strecke über 15 m länger ist als verfügbar. Bei amber steht der Grund sichtbar dabei (VERSION 10): die Strecke
+     über 15 m, ebenfalls amber, «Landung 286 m, über 15 m 635 m»; bei mehreren gerechneten Pisten die grösste unter den
+     Pisten, bei denen sie länger ist als verfügbar (ohne «bis»). Hinter der Zahl, die zu lang ist, steht ein
+     verstecktes Hinweiswort für Screenreader: rot hinter der Rollstrecke, amber hinter der Strecke über 15 m. Fehlt
+     einer Piste der Wert, steht «kein Wert». Keine Vorbehaltszeilen: Nässe und Hinweise stehen nur in der
+     aufgeklappten Karte. Farben nur über Klassen.
+     Umbruch: Eine Phase bricht nicht um (perf-nw). Die Phase mit der Strecke über 15 m ist ein inline-block
+     (perf-t-ph) aus zwei nicht umbrechenden Teilen; sie wechselt als Ganzes auf die nächste Zeile und bricht nur dann
+     zwischen «Landung 286 m,» und «über 15 m 635 m» um, wenn sie allein breiter ist als die Zeile. */
   // Zeigt diese Phase eine Zahl? Nur wenn jede gerechnete Piste in der Phase einen Wert hat, sonst «kein Wert».
   function phaseHasValue(ph, computed) {
     return computed.every(function (r) { return r[ph] && r[ph].ok; });
   }
 
-  // Eine Phase der Zeile: «Start 449 m» (gefärbt mit Hinweiswort) bzw. «Start kein Wert»
+  // Eine Phase der Zeile: «Start 449 m», rot mit Hinweiswort, «Start kein Wert» bzw. bei amber
+  // «Start 375 m, über 15 m 646 m» (beide Zahlen amber, Hinweiswort hinter der Strecke über 15 m)
   function teaserPhaseHtml(ph, computed) {
-    var label = '<span class="perf-nw">' + PHASE_LABEL[ph] + ' ';
-    if (!phaseHasValue(ph, computed)) return label + '<span class="perf-nov">' + TEASER.noValue + '</span></span>';
+    var label = PHASE_LABEL[ph] + ' ';
+    if (!phaseHasValue(ph, computed)) return '<span class="perf-nw">' + label + '<span class="perf-nov">' + TEASER.noValue + '</span></span>';
     var ps = computed.map(function (r) { return r[ph]; });
     var vals = ps.map(function (p) { return p.m.groundRoll; });
     var v = Math.max.apply(null, vals);
-    var red = ps.some(function (p) { return p.exceeds.groundRoll; });
-    var amber = !red && ps.some(function (p) { return p.exceeds.overObstacle; });
-    return label + (vals.some(function (x) { return x !== v; }) ? 'bis ' : '') +
-      '<b' + (red ? ' class="perf-red"' : (amber ? ' class="perf-amber"' : '')) + '>' + fmtInt(v) + '&nbsp;m</b>' +
-      (red || amber ? '<span class="perf-sr"> ' + (red ? TEASER.srRed : TEASER.srAmber) + '</span>' : '') + '</span>';
+    if (vals.some(function (x) { return x !== v; })) label += 'bis ';
+    if (ps.some(function (p) { return p.exceeds.groundRoll; })) {
+      return '<span class="perf-nw">' + label + '<b class="perf-red">' + fmtInt(v) + '&nbsp;m</b><span class="perf-sr"> ' + TEASER.srRed + '</span></span>';
+    }
+    // amber: Strecken über 15 m der Pisten, bei denen sie länger ist als verfügbar; gezeigt wird die grösste
+    var over = ps.filter(function (p) { return p.exceeds.overObstacle; }).map(function (p) { return p.m.overObstacle; });
+    if (!over.length) return '<span class="perf-nw">' + label + '<b>' + fmtInt(v) + '&nbsp;m</b></span>';
+    return '<span class="perf-t-ph"><span class="perf-nw">' + label + '<b class="perf-amber">' + fmtInt(v) + '&nbsp;m</b>,</span> ' +
+      '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">' + fmtInt(Math.max.apply(null, over)) + '&nbsp;m</b>' +
+      '<span class="perf-sr"> ' + TEASER.srAmber + '</span></span></span>';
   }
 
   function teaserStateText(m) {

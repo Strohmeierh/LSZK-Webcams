@@ -222,11 +222,14 @@ function blocksOf(body) {
   }
   return out;
 }
-// Kurzzeile: Kopf und Start der Zeile «Rollstrecke» (Zahl, Farbe; null bei «kein Wert»)
+// Kurzzeile: Kopf und Start der Zeile «Rollstrecke» (Zahl, Farbe; null bei «kein Wert») und bei amber die Strecke über
+// 15 m (VERSION 10: «Start 437 m, über 15 m 651 m»; sonst null)
 function teaserOf(teaser) {
   const head = /^<span class="perf-t-head">(.*?)<\/span>/.exec(teaser);
   const st = /<span class="perf-nw">Start (?:<span class="perf-nov">kein Wert<\/span>|(?:bis )?<b(?: class="(perf-amber|perf-red)")?>(\d[\d']*)&nbsp;m<\/b>)/.exec(teaser);
-  return { head: head ? text(head[1]).trim() : null, start: st ? (st[2] ? Number(st[2].replace(/'/g, '')) : null) : undefined, cls: st ? st[1] || null : undefined };
+  const ov = /<span class="perf-t-ph"><span class="perf-nw">Start (?:bis )?<b class="perf-amber">\d[\d']*&nbsp;m<\/b>,<\/span> <span class="perf-nw">über 15&nbsp;m <b class="perf-amber">(\d[\d']*)&nbsp;m<\/b>/.exec(teaser);
+  return { head: head ? text(head[1]).trim() : null, start: st ? (st[2] ? Number(st[2].replace(/'/g, '')) : null) : undefined, cls: st ? st[1] || null : undefined,
+    over: ov ? Number(ov[1].replace(/'/g, '')) : null };
 }
 // Zeile «Start möglich bis …» je Zustand (Plan 4.3; «unknown» mit leichteren Tabellen mit und ohne Wert nennt beide)
 const TXT = {
@@ -1054,12 +1057,13 @@ test('Gleichlauf Karte und Kurzzeile über alle Sollzeilen des Planers (Zahl, Fa
     if (differs) stats.kgHead++;
     const B = blocksOf(p.body);
     assert.deepEqual(Object.keys(B).sort(), Object.keys(rws).sort(), label + ': Pistenblöcke');
-    let vals = [], red = false, amber = false, nov = false;
+    let vals = [], overs = [], red = false, amber = false, nov = false;
     Object.keys(rws).forEach((rid) => {
       const [byTable, state, maxKg] = rws[rid], sel = byTable[ti], b = B[rid];
       if (Array.isArray(sel)) {
         assert.deepEqual(b.start, sel, label + ' ' + rid + ': Start in der Karte');
         vals.push(sel[0]);
+        if (sel[1] > b.avail) overs.push(sel[1]);
         if (sel[0] > b.avail) red = true;
         else if (sel[1] > b.avail) amber = true;
       } else {
@@ -1078,8 +1082,10 @@ test('Gleichlauf Karte und Kurzzeile über alle Sollzeilen des Planers (Zahl, Fa
     if (nov) { assert.equal(T.start, null, label + ': «kein Wert»'); stats.noValue++; return; }
     assert.equal(T.start, Math.max(...vals), label + ': Rollstrecke Start in der Kurzzeile');
     assert.equal(T.cls, red ? 'perf-red' : (amber ? 'perf-amber' : null), label + ': Farbe');
+    // amber (ohne rot): dazu die grösste Strecke über 15 m der Pisten, bei denen sie zu lang ist (VERSION 10)
+    assert.equal(T.over, !red && amber ? Math.max(...overs) : null, label + ': Strecke über 15 m in der Kurzzeile');
     if (red) stats.red++;
-    if (amber) stats.amber++;
+    if (!red && amber) stats.amber++;
   });
   Object.keys(stats).forEach((k) => assert.ok(stats[k] > 0, 'nie: ' + k + ' ' + JSON.stringify(stats)));
   assert.ok(stats.rows >= 380 && stats.lines >= 150, JSON.stringify(stats));
