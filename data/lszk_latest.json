@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-01T06:51:11+00:00",
-  "station_last_received_utc": "2026-12-01T06:50:42+00:00",
+  "fetched_at_utc": "2026-12-01T07:01:17+00:00",
+  "station_last_received_utc": "2026-12-01T07:00:44+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -8,9 +8,9 @@
       {
         "date": "2026-12-01",
         "morning": {
-          "weatherCode": 6,
-          "weatherDesc": "Scattered Clouds",
-          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/PartlyCloudyDay.png",
+          "weatherCode": 12,
+          "weatherDesc": "Mostly Cloudy",
+          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
           "temp": 2,
           "chanceofrain": 0,
           "rainInInches": 0.0
@@ -27,7 +27,7 @@
           "weatherCode": 1,
           "weatherDesc": "Clear",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Clear.png",
-          "temp": -2,
+          "temp": -4,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
@@ -35,7 +35,7 @@
           "weatherCode": 1,
           "weatherDesc": "Clear",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Clear.png",
-          "temp": -3,
+          "temp": -4,
           "chanceofrain": 0,
           "rainInInches": 0.0
         }
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "4",
-    "hiTempDate": 1796079611473,
+    "hiTempDate": 1796079617175,
     "loTemp": "-68",
-    "loTempDate": 1796089151473,
+    "loTempDate": 1796089157175,
     "wind": "0",
     "gust": "8",
-    "gustAt": 1796080631473,
+    "gustAt": 1796080637175,
     "humidity": "0",
     "rain": "0.0",
     "seasonalRain": "642.6",
-    "barometer": "1026.3",
+    "barometer": "1025.9",
     "barometerTrend": "Steady",
-    "lastReceived": 1796107842000,
+    "lastReceived": 1796108444000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1796107842000,
+    "lastReceived": 1796108444000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1026.3,
-        "value": 1026.3,
-        "convertedValue": "1026.3",
+        "reportedValue": 1025.9,
+        "value": 1025.9,
+        "convertedValue": "1025.9",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 642.6
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "642.6"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
