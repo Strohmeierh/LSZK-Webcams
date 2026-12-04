@@ -1,30 +1,30 @@
 {
   "stats": {
     "month": "2026-12",
-    "cost_month_usd": 2.5947,
+    "cost_month_usd": 2.4458,
     "attempts_month": 10,
     "date": "2026-12-04",
-    "cost_today_usd": 0.4,
+    "cost_today_usd": 0.2511,
     "attempts_today": 1,
     "budget_month_usd": 80.0,
-    "reserved_usd": 0.4
+    "reserved_usd": 0.0
   },
   "schema_version": 1,
-  "ok": false,
+  "ok": true,
   "attempted_at_utc": "2026-12-04T07:29:01+00:00",
   "slot": "sunrise",
   "reserved_run": "47289450922.1",
-  "fail_streak": 1,
-  "error": "Versuch läuft oder wurde abgebrochen (kein Ergebnis gespeichert)",
+  "fail_streak": 0,
+  "error": null,
   "sun": {
-    "rise": "07:53",
-    "set": "16:36"
+    "rise": "07:54",
+    "set": "16:35"
   },
   "inputs": {
     "kameras": [
       "Speck – Runway 30",
       "Speck – Tankstelle",
-      "Wangen-Lachen – Cam 1",
+      "Bachtel",
       "Säntis",
       "Richtung Tödi",
       "Elm – Schabell",
@@ -37,8 +37,8 @@
     ],
     "fehlend": [
       {
-        "titel": "Bachtel",
-        "grund": "HTTPSConnectionPool(host='wsrv.nl', port=443): Read timed out."
+        "titel": "Wangen-Lachen – Cam 1",
+        "grund": "HTTPSConnectionPool(host='cams.lspv.dyndns.info', port=443): Read timed out. (read timeout=10)"
       },
       {
         "titel": "Rapperswil",
@@ -47,33 +47,33 @@
     ],
     "fehler": []
   },
-  "generated_at_utc": "2026-12-03T14:04:02+00:00",
+  "generated_at_utc": "2026-12-04T07:29:05+00:00",
   "model": "claude-opus-5-5",
   "served_by": "claude-opus-5-5",
   "effort": "medium",
-  "request_id": "req_011ChevbCMh2DSpVQ11jSEjc",
+  "request_id": "req_011ChgHwPomfPocKf7Ht4QZt",
   "usage": {
-    "input_tokens": 34649,
-    "output_tokens": 4709,
+    "input_tokens": 34463,
+    "output_tokens": 5661,
     "cache_creation_input_tokens": 0,
     "cache_read_input_tokens": 0,
     "attempts": 1,
-    "cost_usd": 0.2328
+    "cost_usd": 0.2511
   },
   "briefing": {
-    "headline": "Sonnig, Alpen frei, abends Nebelgefahr",
+    "headline": "Hochnebel bis 900 m MSL, Basis um 650 m MSL",
     "fgzo_hinweis": "FGZO-Hinweis: Rollweg gesperrt, Backtrack auf der Piste.",
-    "text": "Am Platz sonnig mit dünnen Cirren, Wind aus West-Südwest mit 3 kt, Böen bis 4 kt, bei 3.1 °C und Taupunkt 2.2 °C. Keine tiefen Wolken, Sicht 58 km (Tödi), über dem Flachland leichter Dunst, in Kloten Nebelfelder. Glarner Alpen und Hauptkamm von Gotthard bis Graubünden frei. Prognose: wegen der geringen Spreizung bildet sich ab dem späten Nachmittag Nebel bzw. Hochnebel, um 17 Uhr Sicht nahe null, erst ab etwa 21 Uhr lockerer; Regenwahrscheinlichkeit 0 %. DABS für Do 03.12. (Version 3, herausgegeben 12:45 LT): u. a. LSD12 Sihltal 13:00–22:00 LT GND bis 3'000 m MSL, LSR39B/C Brisen und Stoos 14:00–16:00 LT 2'750 m MSL bis FL130, LSR9 Hinterrhein 08:00–17:00 LT GND bis 4'700 m MSL.",
-    "lage": "gut"
+    "text": "Hochnebel über dem Platz, Wind aus Nordost mit 3 kt, Böen bis 4 kt, −1,4 °C bei Taupunkt −1,5 °C. Basis um 650 m MSL, Obergrenze rund 900 m MSL; darunter Sicht 5–7 km, über dem Nebelmeer Sicht 58 km (Tödi). Alpen frei, die Gipfel von Säntis über Glarnerland und Gotthard bis Graubünden liegen unter wolkenlosem Himmel. Prognose: Die Hochnebeldecke hält sich bis in den Nachmittag, ab 16 Uhr nur leichte Auflockerung, weiterhin stark bewölkt, Regenwahrscheinlichkeit 0 %. DABS für Fr 04.12. (Version 1, herausgegeben am Vortag, 03.12. 15:35 LT): LSD12 Sihltal 08:00–12:00 und 13:00–18:00 LT, GND bis 3'000 m MSL; LSR39B Brisen und LSR39C Stoos 09:00–11:00 und 14:00–16:00 LT, 2'750 m MSL bis FL130; TEMPO R-Area LSR92B Lugano 01:00–23:59 LT, GND bis FL195.",
+    "lage": "schlecht"
   },
   "himmel": {
-    "bedeckung_achtel": 2,
-    "wolkenbasis_m": null,
-    "basis_quelle": "keine_wolken",
-    "sicht": "gut",
+    "bedeckung_achtel": 8,
+    "wolkenbasis_m": 650,
+    "basis_quelle": "kombiniert",
+    "sicht": "maessig",
     "sicht_km": 58,
-    "nebel": "dunst",
-    "nebel_obergrenze_m": null,
+    "nebel": "hochnebel",
+    "nebel_obergrenze_m": 900,
     "alpen": "frei",
     "schneegrenze_m": null,
     "niederschlag": "kein",
@@ -81,31 +81,31 @@
     "regionen": [
       {
         "region": "platz",
-        "zustand": "Windsack hängt fast schlaff, Piste ohne Nässe oder Reif."
+        "zustand": "Piste DRY, Wald bei 1,3 km erkennbar, die Oberland-Hügel stecken im Hochnebel."
       },
       {
         "region": "zuercher_oberland",
-        "zustand": "Bachtel und Oberland-Hügel klar erkennbar, ohne Schnee."
+        "zustand": "Bachtel, Hörnli und Schnebelhorn ragen aus dem Nebelmeer, Hänge um 1'000 m MSL fleckig verschneit."
       },
       {
         "region": "voralpen",
-        "zustand": "Speer, Federispitz und Mürtschenstock frei; Richtung Zürichsee flache Dunstschicht über dem Flachland."
+        "zustand": "Säntis und Churfirsten frei und verschneit, Nebel im Rheintal."
       },
       {
         "region": "glarner_alpen",
-        "zustand": "Grosstal bis in den Talboden auf 565 m MSL verschneit, Hausstock und Vorab frei."
+        "zustand": "Hauptkette Sardona–Vorab–Hausstock frei, Talboden um 565 m MSL schneebedeckt mit flachem Talnebel."
       },
       {
         "region": "zentralalpen",
-        "zustand": "Klausen, Oberalp und Gotthard tief verschneit, nur hohe Cirren."
+        "zustand": "Klausen, Oberalp und Gotthard frei, durchgehend tief verschneit."
       },
       {
         "region": "graubuenden",
-        "zustand": "Kesch, Ela und Bernina frei, kein Talnebel über Albulatal und Davos."
+        "zustand": "Kesch, Ela und Bernina frei, kein Talnebel über Lenzerheide und Davos."
       },
       {
         "region": "alpensuedseite",
-        "zustand": "Leventina ohne Talnebel, Campo Tencia frei, Cirren und Kondensstreifen."
+        "zustand": "Leventina klar ohne Talnebel, Campo Tencia frei."
       }
     ]
   },
@@ -114,10 +114,10 @@
       "titel": "Speck – Runway 30",
       "key": "https://wsrv.nl/?url=fgzo.ch/webcam/images/fgzo.jpg",
       "bildalter_min": 0,
-      "satz": "Sonnig mit dünnen Cirren, Graspiste trocken, Horizont leicht dunstig.",
+      "satz": "Bedeckt unter Hochnebel, Wald bei 1,3 km erkennbar, Piste ohne Nässe.",
       "tags": [
-        "sonnig",
-        "dunst"
+        "hochnebel",
+        "bedeckt"
       ],
       "problem": "keins"
     },
@@ -125,31 +125,34 @@
       "titel": "Speck – Tankstelle",
       "key": "https://wsrv.nl/?url=fgzo.ch/webcam/images/fgzo2.jpg",
       "bildalter_min": 0,
-      "satz": "Windsack hängt fast schlaff, Bachtel erkennbar, Cirren und Kondensstreifen, Vorfeld trocken.",
+      "satz": "Hochnebel, Oberland-Hügel nicht sichtbar, Windsack hängt fast schlaff, Vorfeld trocken.",
       "tags": [
-        "sonnig"
+        "hochnebel",
+        "bedeckt"
       ],
       "problem": "keins"
     },
     {
-      "titel": "Wangen-Lachen – Cam 1",
-      "key": "cam1",
-      "bildalter_min": -1,
-      "satz": "Speer, Federispitz und Mürtschenstock frei, nur Cirren, Linthebene schneefrei.",
+      "titel": "Bachtel",
+      "key": "https://wsrv.nl/?url=bachtel.it-wms.com/panorama1_raw.jpg",
+      "bildalter_min": 23,
+      "satz": "Nebelmeer mit Obergrenze rund 900 m MSL, darüber klar, Säntis bis Tödi frei.",
       "tags": [
-        "sonnig"
+        "hochnebel",
+        "sonnig",
+        "schnee"
       ],
       "problem": "keins"
     },
     {
       "titel": "Säntis",
       "key": "https://wsrv.nl/?url=saentis.roundshot.com/cams/156/medium",
-      "bildalter_min": 0,
-      "satz": "Glarner Alpen bis Tödi frei, weite Fernsicht, Dunstschicht über dem Mittelland.",
+      "bildalter_min": 5,
+      "satz": "Wolkenlos, Churfirsten und Glarner Alpen frei, Tödi gut erkennbar, Nebel im Rheintal.",
       "tags": [
         "sonnig",
-        "dunst",
-        "schnee"
+        "schnee",
+        "hochnebel"
       ],
       "problem": "keins"
     },
@@ -157,9 +160,9 @@
       "titel": "Richtung Tödi",
       "key": "https://wsrv.nl/?url=decoral.ch/Kameratoedi.jpg",
       "bildalter_min": 4,
-      "satz": "Tödi frei, Tal bis in den Boden verschneit, Cirren.",
+      "satz": "Tödi frei, flacher Talnebel im Grosstal, Talboden um 565 m MSL schneebedeckt.",
       "tags": [
-        "sonnig",
+        "nebel",
         "schnee"
       ],
       "problem": "keins"
@@ -167,8 +170,8 @@
     {
       "titel": "Elm – Schabell",
       "key": "https://wsrv.nl/?url=sportbahnenelm.roundshot.com/cams/1721/medium",
-      "bildalter_min": 13,
-      "satz": "Sardona, Vorab und Hausstock frei, Segnes- und Panixerpass offen.",
+      "bildalter_min": 6,
+      "satz": "Sardona, Vorab und Hausstock frei, wolkenlos, alles tief verschneit.",
       "tags": [
         "sonnig",
         "schnee"
@@ -178,8 +181,8 @@
     {
       "titel": "Klausenpass",
       "key": "https://wsrv.nl/?url=webcam.hotel-klausenpass.ch/panorama.jpg",
-      "bildalter_min": 4,
-      "satz": "Gipfel frei, Schächental ohne Nebel, Cirren.",
+      "bildalter_min": 29,
+      "satz": "Gipfel um den Klausen frei, wolkenlos, Schächental ohne Nebel.",
       "tags": [
         "sonnig",
         "schnee"
@@ -189,8 +192,8 @@
     {
       "titel": "Schneehüenerstock",
       "key": "https://wsrv.nl/?url=andermatt-sedrun-disentis.roundshot.com/cams/1768/medium",
-      "bildalter_min": 3,
-      "satz": "Hauptkamm Oberalp bis Dammastock frei, Urserental ohne Nebel.",
+      "bildalter_min": 8,
+      "satz": "Wolkenlos, Gotthardgruppe und Surselva frei, kein Talnebel.",
       "tags": [
         "sonnig",
         "schnee"
@@ -201,7 +204,7 @@
       "titel": "Gotthardpass",
       "key": "https://wsrv.nl/?url=webcam.afbn.ch/H_OSG_017,200_S_KAM_001_Sued.jpg",
       "bildalter_min": 4,
-      "satz": "Gotthard frei, nur Cirren, tief verschneit.",
+      "satz": "Passhöhe frei, wolkenlos, geschlossene Schneedecke.",
       "tags": [
         "sonnig",
         "schnee"
@@ -211,8 +214,8 @@
     {
       "titel": "Parpaner Rothorn",
       "key": "https://wsrv.nl/?url=lenzerheide.roundshot.com/cams/52/medium",
-      "bildalter_min": 12,
-      "satz": "Bündner Hauptkamm mit Bernina frei, Cirren, kein Nebel im Albulatal.",
+      "bildalter_min": 7,
+      "satz": "Bündner Hauptkamm mit Kesch, Ela und Bernina frei, wolkenlos, Täler ohne Nebel.",
       "tags": [
         "sonnig",
         "schnee"
@@ -222,8 +225,8 @@
     {
       "titel": "Jakobshorn",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/30/1678358730/current/original/1678358730.jpg",
-      "bildalter_min": 7,
-      "satz": "Kesch und Strela-Kette frei, Davos ohne Talnebel.",
+      "bildalter_min": 2,
+      "satz": "Wolkenlos, Gipfel um Davos frei, kein Talnebel im Landwassertal.",
       "tags": [
         "sonnig",
         "schnee"
@@ -233,29 +236,30 @@
     {
       "titel": "Ambri Tarnolgio",
       "key": "https://wsrv.nl/?url=www.tarnolgio.ch/webcam00.jpg",
-      "bildalter_min": 4,
-      "satz": "Campo-Tencia-Gruppe frei, Cirren und Kondensstreifen, Leventina ohne Nebel.",
+      "bildalter_min": 14,
+      "satz": "Leventina wolkenlos, Pizzo Forno und Campo Tencia frei, kein Talnebel.",
       "tags": [
-        "sonnig"
+        "sonnig",
+        "schnee"
       ],
       "problem": "keins"
     }
   ],
   "dabs": {
     "ok": true,
-    "datum": "2026-12-03",
-    "version": 3,
-    "stand_utc": "2026-12-03T11:45:00+00:00",
-    "abgerufen_utc": "2026-12-03T12:03:48+00:00",
+    "datum": "2026-12-04",
+    "version": 1,
+    "stand_utc": "2026-12-03T14:35:00+00:00",
+    "abgerufen_utc": "2026-12-04T04:03:48+00:00",
     "quelle": "https://www.skybriefing.com/o/dabs?today",
     "filter": "Fluggebiet LSZK–Säntis–Flüela–Julier–Gotthard–Mythen mit 15 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
-    "eintraege_total": 13,
+    "eintraege_total": 11,
     "leer": false,
     "treffer": [
       {
         "gebiet": "",
         "notam": "W3123/26",
-        "zeit": "01:00–00:59 (+1) LT",
+        "zeit": "01:00–23:59 LT",
         "unten": "GND",
         "oben": "FL195",
         "text": "TEMPO R-AREA LSR92B ESTABLISHED RADIUS 46.3KM (460018N0085723E RADIUS 25NM) WI SWISS TERRITORY ONLY DUE TO OSCE MINISTERIAL COUNCIL IN LUGANO. FOR COMPLETE RESTRICTIONS CONSULT NOTAM FOR SWISS AD WI R-AREA AND ITALIAN PUBLICATIONS. WI R-AREA LSR92B FLW RULES APPLY: - CIV VFR TFC SUBJ TO PPR EXC HEL…",
@@ -266,7 +270,7 @@
       {
         "gebiet": "",
         "notam": "W3171/26",
-        "zeit": "01:00–00:59 (+1) LT",
+        "zeit": "01:00–17:15 LT",
         "unten": "FL130",
         "oben": "FL150",
         "text": "MIL ON: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL130. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
@@ -275,20 +279,9 @@
         "beendet": false
       },
       {
-        "gebiet": "LSR9",
-        "notam": "W3240/26",
-        "zeit": "08:00–17:00 LT",
-        "unten": "GND",
-        "oben": "4700m / 15500ft",
-        "text": "R-AREA LSR9 HINTERRHEIN ACT DUE TO FRNG.",
-        "karte": true,
-        "unsicher": false,
-        "beendet": false
-      },
-      {
         "gebiet": "LSD12",
         "notam": "W0319/26",
-        "zeit": "13:00–22:00 LT",
+        "zeit": "08:00–12:00, 13:00–18:00 LT",
         "unten": "GND",
         "oben": "3000m / 9850ft",
         "text": "D-AREA LSD12 SIHLTAL ACT.",
@@ -298,8 +291,8 @@
       },
       {
         "gebiet": "LSR39B",
-        "notam": "W3242/26",
-        "zeit": "14:00–16:00 LT",
+        "notam": "W3256/26",
+        "zeit": "09:00–11:00, 14:00–16:00 LT",
         "unten": "2750m / 9000ft",
         "oben": "FL130",
         "text": "R-AREA LSR39B BRISEN ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
@@ -309,8 +302,8 @@
       },
       {
         "gebiet": "LSR39C",
-        "notam": "W3241/26",
-        "zeit": "14:00–16:00 LT",
+        "notam": "W3257/26",
+        "zeit": "09:00–11:00, 14:00–16:00 LT",
         "unten": "2750m / 9000ft",
         "oben": "FL130",
         "text": "R-AREA LSR39C STOOS ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
@@ -324,25 +317,25 @@
     "aktuell": true,
     "abruf_fehler": null
   },
-  "slot_planned_utc": "2026-12-03T14:00:00+00:00",
+  "slot_planned_utc": "2026-12-04T07:24:41+00:00",
   "korrekturen": [],
   "thermik": null,
   "platz": {
     "flaeche": "eingeschraenkt",
     "grund": "offen mit Einschränkungen",
-    "text": "Platz offen mit Einschränkungen, LOW TRAFFIC, Betriebsschluss 16:40, Piste DRY (FGZO-Stand 03.12.2026, 11:13)"
+    "text": "Platz offen mit Einschränkungen, LOW TRAFFIC, Betriebsschluss 16:40, Piste DRY (FGZO-Stand 04.12.2026, 07:03)"
   },
   "open_meteo": {
     "prognose": {
       "ok": true,
-      "abgerufen_utc": "2026-12-03T13:59:17+00:00",
+      "abgerufen_utc": "2026-12-04T07:23:47+00:00",
       "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     },
     "thermik": {
       "ok": true,
-      "abgerufen_utc": "2026-12-03T13:59:17+00:00",
+      "abgerufen_utc": "2026-12-04T07:23:47+00:00",
       "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
