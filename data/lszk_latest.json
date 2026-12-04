@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2026-12-04T18:21:12+00:00",
-  "station_last_received_utc": "2026-12-04T18:21:07+00:00",
+  "fetched_at_utc": "2026-12-04T18:31:14+00:00",
+  "station_last_received_utc": "2026-12-04T18:31:09+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
-    "windDirection": 348,
+    "windDirection": 337,
     "forecastOverview": [
       {
         "date": "2026-12-04",
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "0",
     "temperature": "0",
     "hiTemp": "1",
-    "hiTempDate": 1796387532150,
+    "hiTempDate": 1796387533774,
     "loTemp": "-68",
-    "loTempDate": 1796348952150,
+    "loTempDate": 1796348953774,
     "wind": "0",
     "gust": "3",
-    "gustAt": 1796391732150,
+    "gustAt": 1796391733774,
     "humidity": "93",
     "rain": "0.0",
     "seasonalRain": "642.8",
-    "barometer": "1035.2",
+    "barometer": "1035.1",
     "barometerTrend": "Steady",
-    "lastReceived": 1796408467000,
+    "lastReceived": 1796409069000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1796408467000,
+    "lastReceived": 1796409069000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -108,9 +108,9 @@
         "sensorDataTypeId": 12,
         "sensorDataName": "Heat Index",
         "displayName": "Heat Index",
-        "reportedValue": 0,
-        "value": 0,
-        "convertedValue": "0",
+        "reportedValue": -1,
+        "value": -1,
+        "convertedValue": "-1",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -121,9 +121,9 @@
         "sensorDataTypeId": 11,
         "sensorDataName": "Wind Chill",
         "displayName": "Wind Chill",
-        "reportedValue": 0,
-        "value": 0,
-        "convertedValue": "0",
+        "reportedValue": -1,
+        "value": -1,
+        "convertedValue": "-1",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -147,9 +147,9 @@
         "sensorDataTypeId": 17,
         "sensorDataName": "Wind Direction",
         "displayName": "Wind Direction",
-        "reportedValue": 348,
-        "value": 348,
-        "convertedValue": "348",
+        "reportedValue": 337,
+        "value": 337,
+        "convertedValue": "337",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1035.2,
-        "value": 1035.2,
-        "convertedValue": "1035.2",
+        "reportedValue": 1035.1,
+        "value": 1035.1,
+        "convertedValue": "1035.1",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 0.2,
           "DAY": 0.0,
+          "MONTH": 0.2,
           "YEAR": 642.8
         },
         "convertedValues": {
-          "MONTH": "0.2",
           "DAY": "0.0",
+          "MONTH": "0.2",
           "YEAR": "642.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
