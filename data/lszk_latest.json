@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-05T12:41:11+00:00",
-  "station_last_received_utc": "2026-12-05T12:40:43+00:00",
+  "fetched_at_utc": "2026-12-05T12:51:10+00:00",
+  "station_last_received_utc": "2026-12-05T12:50:47+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": 357,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "0",
     "temperature": "0",
     "hiTemp": "0",
-    "hiTempDate": 1796469611196,
+    "hiTempDate": 1796469610738,
     "loTemp": "-68",
-    "loTempDate": 1796434211196,
+    "loTempDate": 1796434210738,
     "wind": "0",
     "gust": "3",
-    "gustAt": 1796471951196,
-    "humidity": "91",
+    "gustAt": 1796471950738,
+    "humidity": "92",
     "rain": "0.0",
     "seasonalRain": "642.8",
-    "barometer": "1032.7",
+    "barometer": "1032.6",
     "barometerTrend": "Falling Slowly",
-    "lastReceived": 1796474443000,
+    "lastReceived": 1796475047000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1796474443000,
+    "lastReceived": 1796475047000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -95,9 +95,9 @@
         "sensorDataTypeId": 14,
         "sensorDataName": "Hum",
         "displayName": "Hum",
-        "reportedValue": 91,
-        "value": 91,
-        "convertedValue": "91",
+        "reportedValue": 92,
+        "value": 92,
+        "convertedValue": "92",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1032.7,
-        "value": 1032.7,
-        "convertedValue": "1032.7",
+        "reportedValue": 1032.6,
+        "value": 1032.6,
+        "convertedValue": "1032.6",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -290,9 +290,9 @@
         "sensorDataTypeId": 71,
         "sensorDataName": "Wet Bulb",
         "displayName": "Wet Bulb",
-        "reportedValue": -1,
-        "value": -1,
-        "convertedValue": "-1",
+        "reportedValue": 0,
+        "value": 0,
+        "convertedValue": "0",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 0.2,
           "DAY": 0.0,
+          "MONTH": 0.2,
           "YEAR": 642.8
         },
         "convertedValues": {
-          "MONTH": "0.2",
           "DAY": "0.0",
+          "MONTH": "0.2",
           "YEAR": "642.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
