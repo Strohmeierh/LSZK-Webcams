@@ -82,19 +82,20 @@ test('Daten: JSON ohne BOM, Schema 2, Validierung ok', () => {
   assert.equal(INDEX.schema, 2);
 });
 
-test('Daten: Auswahl mit vier Mustern und Kennzeichen, Lycoming nicht mehr in perf/aircraft', () => {
+test('Daten: Auswahl mit fünf Mustern und Kennzeichen, Lycoming nicht mehr in perf/aircraft', () => {
   assert.equal(INDEX.default, 'c172d');
   assert.deepEqual(INDEX.aircraft.map((a) => [a.id, a.label, a.file, a.registrations]), [
     ['c172d', 'Cessna 172 JT-A G1000', 'c172d.json', ['HB-TDA', 'HB-TDB', 'HB-TDC', 'HB-TDD']],
     ['p2010', 'Tecnam P2010', 'p2010.json', ['HB-KMD']],
     ['c152', 'Cessna 152', 'c152.json', ['HB-CFA', 'HB-CYF', 'HB-CYP']],
-    ['p2008', 'Tecnam P2008JC', 'p2008.json', ['HB-KMG', 'HB-KMH', 'HB-KMX']]
+    ['p2008', 'Tecnam P2008JC', 'p2008.json', ['HB-KMG', 'HB-KMH', 'HB-KMX']],
+    ['mx7', 'Maule MX-7-235', 'mx7.json', ['HB-KCB']]
   ]);
   assert.equal(C172D_DATA.label, 'Cessna 172 JT-A G1000');
   assert.equal(P2010_DATA.label, 'Tecnam P2010');
   assert.deepEqual([C152_DATA.id, C152_DATA.label], ['c152', 'Cessna 152']);
   assert.deepEqual([P2008_DATA.id, P2008_DATA.label], ['p2008', 'Tecnam P2008JC']);
-  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'perf', 'aircraft')).sort(), ['c152.json', 'c172d.json', 'index.json', 'p2008.json', 'p2010.json']);
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'perf', 'aircraft')).sort(), ['c152.json', 'c172d.json', 'index.json', 'mx7.json', 'p2008.json', 'p2010.json']);
 });
 
 test('Daten: keine Rückenwind-Regel, Quelle je Chart, Masse wie gedruckt', () => {

@@ -113,24 +113,28 @@ test('Ausschnitt: CSS – eigene Klassen (keine Doppelung mit dem Kartenraster .
 });
 
 test('Ausschnitt: Daten – Zeilen Druckhöhe, Spalten Temperatur, in jeder Tabelle jedes Musters (auch je Startgewicht)', () => {
-  // der Ausschnitt nimmt Achse 0 als Zeilen und Achse 1 als Spalten; der LSZK-Kern kennt nur diese zwei Achsen
+  // der Ausschnitt nimmt Achse 0 als Zeilen und Achse 1 als Spalten; der LSZK-Kern kennt nur diese zwei Achsen.
+  // VERSION 11: Spalten auch nach Abweichung von ISA (Maule), weitere Starttabellen (variants) zählen mit, eine Phase
+  // ohne Angabe im AFM (noData) hat keine Tabelle.
   let n = 0;
   ui.parseIndex(readJson('perf/aircraft/index.json')).list.forEach((it) => {
     const ac = readJson('perf/aircraft/' + it.file);
     core.PHASES.forEach((ph) => {
       const ch = ac.charts[ph];
-      [ch.table].concat((ch.lowerWeights || []).map((w) => w.table)).forEach((t) => {
-        assert.deepEqual(t.axes.map((a) => a.quantity), ['pressureAltitude', 'temperature'], ac.id + ' ' + ph);
+      if (ch.noData === true) return;
+      [ch.table].concat((ch.lowerWeights || []).map((w) => w.table), (ch.variants || []).map((v) => v.table)).forEach((t) => {
+        const q = t.axes.map((a) => a.quantity);
+        assert.ok(q.length === 2 && q[0] === 'pressureAltitude' && (q[1] === 'temperature' || q[1] === 'isaDeviation'), ac.id + ' ' + ph + ' ' + q);
         n++;
       });
     });
   });
-  assert.ok(n >= 12, n + ' Tabellen');
+  assert.ok(n >= 14, n + ' Tabellen');
 });
 
-// VERSION 10 (30.11.2026): Kurzzeile nennt bei amber die Strecke über 15 m (tests/perf-teaser.test.js)
-test('Version: Anzeige und Kern VERSION 10, ?v=10 in index.html', () => {
-  assert.deepEqual([ui.VERSION, core.VERSION], [10, 10]);
+// VERSION 11 (06.12.2026): Maule MX-7-235 im Schlepp (tests/perf-maule.test.js)
+test('Version: Anzeige und Kern VERSION 11, ?v=11 in index.html', () => {
+  assert.deepEqual([ui.VERSION, core.VERSION], [11, 11]);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.ok(html.includes('<script defer src="perf/perf.js?v=10"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=10"></script>'));
+  assert.ok(html.includes('<script defer src="perf/perf.js?v=11"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=11"></script>'));
 });

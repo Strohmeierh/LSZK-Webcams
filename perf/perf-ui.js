@@ -30,6 +30,12 @@
    VERSION 10 (Wunsch des Benutzers vom 30.11.2026): Im Fall amber nennt die Kurzzeile neben der Rollstrecke auch die
    Strecke über 15 m, beide Zahlen amber («Landung 286 m, über 15 m 635 m»). Vorher war nur die Rollstrecke gefärbt,
    der Grund dafür nicht sichtbar.
+   VERSION 11 (Wunsch des Benutzers vom 06.12.2026, Maule MX-7-235 im Schlepp): benannte Startkonfiguration in Kurzzeile
+   und Pistenblock, weitere Starttabellen als eigene Zeilen (takeoffVariants), Landung «keine Angabe im AFM», Tabellen
+   nach Abweichung von ISA und mit «Abheben bis 15 m», Hinweise aus den Daten (cardWarnDe, cardNotesDe, detailNotesDe).
+   Mit charts.takeoff.teaserBasis «groundRoll» (Nachtrag N1, Entscheid des Benutzers) färbt beim Start nur die
+   Rollstrecke die Kurzzeile: grün oder rot, nie amber und ohne «über 15 m»; die Karte bleibt unverändert.
+   Für Muster ohne diese Felder ist die Ausgabe unverändert.
    Browser: window.LszkPerf = { update, version, _tick }. Node: reine Funktionen für die Tests.
    VERSION gleich dem ?v= in index.html und in perf/perf.js halten.
    Browsercode in ES2015, ohne Optional Chaining, Nullish Coalescing und Lookbehind. */
@@ -42,7 +48,7 @@
 }(typeof self !== 'undefined' ? self : this, function (core) {
   'use strict';
 
-  var VERSION = 10;
+  var VERSION = 11;
 
   var STALE_MIN = 45;          // Messwerte älter: keine Zahlen
   var FUTURE_MIN = 5;          // Messzeit weiter in der Zukunft: keine Zahlen
@@ -96,6 +102,12 @@
     calcSurface: 'Graszuschlag in % der Tabellen-Rollstrecke, auf beide Strecken.',
     calcLimits: 'Nicht berücksichtigt: Pistenneigung. Kein eigener Sicherheitszuschlag.',
     calcNoWet: 'nasse Piste: kein Wert im AFM, ohne Zuschlag gerechnet',
+    // VERSION 11: Muster ohne Windkorrektur im AFM, Tabelle mit «Abheben bis 15 m», Phase ohne Angabe im AFM
+    calcNoWindRule: 'nicht angerechnet (das AFM nennt keine Windkorrektur)',
+    calcIsa: 'ISA: 15&nbsp;°C minus 1,98&nbsp;°C je 1000&nbsp;ft Druckhöhe.',
+    calcAfmAirborne: 'oben Rollstrecke (Ground Run), unten Abheben bis 15&nbsp;m (Airborne Phase), blau die Eingabe oder der abgelesene Wert',
+    noPhaseData: 'keine Angabe im AFM',
+    detailNotes: 'Weitere Angaben:',
     // Legende über dem Tabellenausschnitt (VERSION 8), nach «AFM-Tabelle in m: »; blau ist auch eine direkt abgelesene
     // Zeile oder Spalte (genau auf einem Tabellenwert, unter der Tabelle, nächsthöherer Wert)
     calcAfm: 'oben Rollstrecke, unten über 15&nbsp;m, blau die Eingabe oder der abgelesene Wert',
@@ -199,6 +211,10 @@
     '.perf-table tbody th { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }',
     '.perf-table td { font-size: 0.85rem; color: var(--text); }',
     '.perf-table tbody tr { border-top: 1px solid var(--card-border); }',
+    // VERSION 11: Startzeile mit benannter Konfiguration (Kurzname klein darunter, darf umbrechen), Zeile ohne Angabe im AFM
+    '.perf-table tbody th.perf-th-cfg { white-space: normal; }',
+    '.perf-th-sub { display: block; font-size: 0.68rem; font-weight: 400; line-height: 1.25; }',
+    '.perf-table td.perf-na { text-align: left; white-space: normal; font-size: 0.78rem; color: var(--text-muted); }',
     '.perf-amber { color: #f59e0b; font-weight: 700; }',
     '.perf-red { color: #ef4444; font-weight: 700; }',
     '.perf-findings { margin: 6px 0 0; }',
@@ -266,6 +282,8 @@
     '.perf-t-body > span { min-width: 0; }',
     '.perf-t-head { font-weight: 600; }',
     '.perf-t-tag { color: var(--text-muted); font-weight: 400; }',
+    // VERSION 11: wofür der Startwert gilt («mit Doppelsitzer im Schlepp (530 kg)»), eigene Zeile bzw. eigenes Element
+    '.perf-t-cfg { font-weight: 400; }',
     '.perf-t-state { color: #f87171; }',
     '.perf-t-load { color: var(--text-muted); }',
     // Phase mit der Strecke über 15 m (amber, VERSION 10): steht als Ganzes auf einer Zeile (inline-block). Nur wenn sie
@@ -628,6 +646,8 @@
   // Ein Muster mit nur einer Starttabelle bekommt kein Feld (jede Eingabe ergäbe dasselbe), nur den Satz dazu.
   function massFieldHtml(ac) {
     var tables = core.takeoffTables(ac);
+    // mass.role «table» (VERSION 11): das eine Gewicht, für das die Tabellen gelten, mit dem Satz aus den Daten
+    if (ac.mass.role === 'table') return '<div class="perf-mass-one">' + esc(ac.mass.noteDe) + '</div>';
     if (tables.length < 2) {
       return '<div class="perf-mass-one">Abfluggewicht: ' + fmtInt(ac.mass.kg) + '&nbsp;kg – das AFM hat nur diese Starttabelle.</div>';
     }
@@ -659,6 +679,8 @@
     if (massDiffers(mass)) {
       parts = ['Abfluggewicht ' + fmtInt(mass.inputKg) + '&nbsp;kg: Start ' + massTableText(mass) +
         ', Landung mit dem maximalen Landegewicht ' + fmtInt(mass.maxKg) + '&nbsp;kg'];
+    } else if (ac.mass.role === 'table') {
+      parts = [esc(ac.mass.labelDe) + ' ' + fmtInt(ac.mass.kg) + '&nbsp;kg (' + fmtInt(ac.mass.lb) + '&nbsp;lb)'];
     } else {
       parts = ['Maximales Abfluggewicht ' + fmtInt(ac.mass.kg) + '&nbsp;kg (' + fmtInt(ac.mass.lb) + '&nbsp;lb)'];
     }
@@ -678,6 +700,7 @@
     af.runways.forEach(function (r) {
       core.PHASES.forEach(function (ph) {
         var ch = ac.charts[ph];
+        if (ch.noData === true) return;
         var cond = null;
         if (r.surface === ch.base.surface) {
           cond = ch.base.surfaceCondition;
@@ -731,6 +754,10 @@
       return (e.above || []).map(function (a) {
         if (a.quantity === 'temperature') {
           return 'Temperatur ' + fmtDec(a.value, 1) + '&nbsp;°C liegt über dem Tabellenbereich des AFM (bis ' + fmtInt(a.max) + '&nbsp;°C) – kein Wert.';
+        }
+        if (a.quantity === 'isaDeviation') {
+          return 'Temperatur ' + fmtDec(res.input.tempC, 1) + '&nbsp;°C (' + isaText(a.value, 1) + '&nbsp;°C) liegt über dem Tabellenbereich des AFM (bis ' +
+            isaText(a.max) + '&nbsp;°C) – kein Wert.';
         }
         if (a.quantity === 'pressureAltitude') {
           return 'Druckhöhe ' + fmtInt(ceilEps(a.value)) + '&nbsp;ft liegt über dem Tabellenbereich des AFM (bis ' + fmtInt(a.max) + '&nbsp;ft) – kein Wert.';
@@ -875,7 +902,12 @@
   function windTitle(r) {
     var w = r.wind;
     if (w.mode !== 'dir' || w.along === 0) return 'ohne Windkorrektur';
-    if (w.kt >= 1) return 'Gegenwind ' + w.kt + '&nbsp;kt';
+    if (w.kt >= 1) {
+      // ohne Windkorrektur im AFM (VERSION 11): der Gegenwind ist in keiner gerechneten Phase angerechnet
+      var ps = [r.takeoff, r.landing].filter(function (p) { return p && p.reason !== 'no-data'; });
+      var none = ps.length > 0 && ps.every(function (p) { return p.wind && p.wind.noRule === true; });
+      return 'Gegenwind ' + w.kt + '&nbsp;kt' + (none ? ', nicht angerechnet' : '');
+    }
     return 'Gegenwind unter 1&nbsp;kt, nicht angerechnet';
   }
 
@@ -950,17 +982,34 @@
     return !!L && L.state !== 'possible' && L.state !== 'no-value';
   }
 
-  function blockHtml(rw, mass) {
-    var phases = [['Start', rw.takeoff], ['Landung', rw.landing]];
+  // Zeilenkopf im Pistenblock: «Start», bei benannter Startkonfiguration (VERSION 11) klein darunter deren Kurzname
+  function rowHead(head, sub) {
+    return '<th scope="row"' + (sub ? ' class="perf-th-cfg"' : '') + '>' + head + (sub ? '<span class="perf-th-sub">' + esc(sub) + '</span>' : '') + '</th>';
+  }
+
+  /* Zeilen: Start, weitere Starttabellen zur Information (takeoffVariants, VERSION 11), Landung. Eine Phase ohne Angabe im
+     AFM (reason 'no-data') zeigt statt der Zahlen «keine Angabe im AFM» und keine Feststellung. Bei mass.role «table»
+     entfällt die Zeile «Start mit … kg laut AFM nicht möglich …» (es gibt kein anderes Gewicht zur Wahl). */
+  function blockHtml(rw, mass, ac) {
+    var ch = ac ? ac.charts.takeoff : null;
+    var cfg = ch && str(ch.labelDe) ? ch : null;
+    var phases = [{ head: 'Start', sub: cfg ? str(cfg.shortDe) : '', label: 'Start' + (cfg ? ' ' + esc(cfg.labelDe) : ''), p: rw.takeoff, main: true }];
+    (rw.takeoffVariants || []).forEach(function (v) {
+      phases.push({ head: 'Start', sub: str(v.shortDe), label: 'Start ' + esc(v.labelDe), p: v.takeoff, main: false });
+    });
+    phases.push({ head: 'Landung', sub: '', label: 'Landung', p: rw.landing, main: false });
+    var fixed = !!ac && ac.mass.role === 'table';
     var rows = phases.map(function (x) {
-      var p = x[1];
-      return '<tr><th scope="row">' + x[0] + '</th>' + distCell(p, 'groundRoll') + distCell(p, 'overObstacle') +
+      var p = x.p;
+      if (p.reason === 'no-data') return '<tr>' + rowHead(x.head, x.sub) + '<td class="perf-na" colspan="3">' + TEXT.noPhaseData + '</td></tr>';
+      return '<tr>' + rowHead(x.head, x.sub) + distCell(p, 'groundRoll') + distCell(p, 'overObstacle') +
         '<td>' + fmtInt(p.availableM) + '&nbsp;m</td></tr>';
     }).join('');
     var seen = {};
     var findings = [];
-    phases.forEach(function (x, k) {
-      var label = x[0], p = x[1], h = null;
+    phases.forEach(function (x) {
+      var label = x.label, p = x.p, h = null;
+      if (p.reason === 'no-data') return;
       if (p.ok) {
         // Je Phase höchstens eine Feststellung, die schwerere gewinnt
         if (p.exceeds.groundRoll) h = '<div class="perf-finding perf-red">' + label + ': Rollstrecke länger als die verfügbare Länge.</div>';
@@ -970,7 +1019,7 @@
       }
       if (h && !seen[h]) { seen[h] = true; findings.push(h); }
       // Nach der Feststellung zum Start: bis zu welchem Gewicht er möglich wäre, in derselben Farbe
-      var lim = k === 0 ? limitText(rw, mass) : null;
+      var lim = x.main && !fixed ? limitText(rw, mass) : null;
       if (lim) findings.push('<div class="perf-finding ' + (p.exceeds.groundRoll ? 'perf-red' : 'perf-amber') + '">' + lim + '</div>');
     });
     return '<section class="perf-block" aria-label="Piste ' + esc(rw.id) + '">' +
@@ -985,6 +1034,7 @@
   function factorLineHtml(ac) {
     var items = [];
     core.PHASES.forEach(function (ph) {
+      if (ac.charts[ph].noData === true) return;
       ac.charts[ph].corrections.forEach(function (c) {
         if (c.kind === 'factor' && c.when === 'always') items.push({ ph: ph, c: c });
       });
@@ -1005,7 +1055,10 @@
      in m) erscheint auf 0,01 aufgerundet. Das ist zulässig, weil ceil(ceil_0,01(x)) = ceil(x).
      Nicht angezeigt werden footerDe, readingRuleDe, massNoteDe, conditionsDe, notesDe, der Titel der Tabelle und die
      Einzelheiten der Quellen (title, number, issue …); sie bleiben als Beleg in den Flugzeugdaten. */
-  var AXIS_UNIT = { pressureAltitude: 'ft', temperature: '°C' };
+  var AXIS_UNIT = { pressureAltitude: 'ft', temperature: '°C', isaDeviation: '°C' };
+
+  // Abweichung von ISA (VERSION 11): «ISA+10», «ISA−2,5»; mit d feste Nachkommastellen («ISA+3,5»)
+  function isaText(v, d) { return 'ISA' + (v < 0 ? '−' : '+') + (d === undefined ? fmtExact(Math.abs(v)) : fmtDec(Math.abs(v), d)); }
 
   function lastStep(p) {
     if (!p.ok) return '';
@@ -1020,11 +1073,12 @@
   // ohne Einheit.
   function axisValueText(a, v) {
     var unit = AXIS_UNIT[a.quantity];
-    return fmtExact(v) + (unit ? '&nbsp;' + unit : '');
+    return (a.quantity === 'isaDeviation' ? isaText(v) : fmtExact(v)) + (unit ? '&nbsp;' + unit : '');
   }
 
   // Eingabe einer Achse: die Temperatur mit einer Nachkommastelle wie in den Eingaben («15,0 °C»), sonst wie ein Achsenwert
   function axisInputText(a) {
+    if (a.quantity === 'isaDeviation') return isaText(a.input, 1) + '&nbsp;°C';
     return a.quantity === 'temperature' ? fmtDec(a.input, 1) + '&nbsp;°C' : axisValueText(a, a.input);
   }
 
@@ -1064,7 +1118,8 @@
 
   // Zelle: Rollstrecke, darunter über 15 m
   function afmPair(v) {
-    return v ? fmtExact(v.groundRoll) + '<span class="perf-afm-2">' + fmtExact(v.overObstacle) + '</span>' : '';
+    // Tabelle mit «Abheben bis 15 m» (VERSION 11): unten dieser Wert wie im AFM, nicht die Summe
+    return v ? fmtExact(v.groundRoll) + '<span class="perf-afm-2">' + fmtExact(isNum(v.airbornePhase) ? v.airbornePhase : v.overObstacle) + '</span>' : '';
   }
 
   // Der Ausschnitt einer Tabelle; cap: Kopf links oben (Gewicht der Starttabelle bei Interpolation im Gewicht, sonst leer)
@@ -1091,7 +1146,10 @@
   function lookupRows(lk, u, pre, up) {
     var h = '<tr class="perf-steps-afm"><td colspan="3">' + afmTable(lk, pre) + '</td></tr>';
     if (pre) return h;
-    return h + stepRow(lk.interpolated ? 'interpoliert für ' + inputText(lk) : 'Tabellenwert', lk.values, u, up);
+    var label = lk.interpolated ? 'interpoliert für ' + inputText(lk) : 'Tabellenwert';
+    // Tabelle mit «Abheben bis 15 m» (VERSION 11): die Spalte «über 15 m» ist Rollstrecke + diesen Wert
+    if (isNum(lk.values.airbornePhase)) label += '; über 15&nbsp;m = Rollstrecke + ' + fmtExact(lk.values.airbornePhase) + '&nbsp;' + u;
+    return h + stepRow(label, lk.values, u, up);
   }
 
   // Zeile eines Schritts: Beschriftung, Rollstrecke, Strecke über 15 m
@@ -1125,6 +1183,10 @@
   // der Kopf beim Start deren Gewicht und bei der Landung das maximale Landegewicht.
   function phaseRows(ph, p, ac, mass, extra) {
     var ch = ac.charts[ph];
+    // Phase ohne Angabe im AFM (VERSION 11): Kopf und der Satz aus den Daten
+    if (ch.noData === true) {
+      return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL[ph] + '</th></tr>' + noteRow(esc(ch.noteDe));
+    }
     var src = ac.sources[ch.source] || {};
     var where = [esc(str(src.labelDe) || ch.source)];
     var two = ph === 'takeoff' && mass && mass.interpolated;
@@ -1142,8 +1204,19 @@
         ? (two ? ' · Tabellen ' + fmtInt(mass.tableKg) + ' und ' + fmtInt(mass.lowerKg) : ' · Tabelle ' + fmtInt(mass.tableKg)) + '&nbsp;kg'
         : ' · maximales Landegewicht ' + fmtInt(mass.maxKg) + '&nbsp;kg';
     }
-    return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL[ph] + ' <span class="perf-steps-src">· ' +
-      where.join(', ') + add + '</span></th></tr>' + stepRows(p, ac.charts[ph]) + (extra || '');
+    return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL[ph] + (str(ch.labelDe) ? ' ' + esc(ch.labelDe) : '') +
+      ' <span class="perf-steps-src">· ' + where.join(', ') + add + '</span></th></tr>' + stepRows(p, ac.charts[ph]) + (extra || '');
+  }
+
+  // Block einer weiteren Starttabelle zur Information (VERSION 11): gleiche Quelle und gleiche Schritte wie der Start
+  function variantRows(v, ac) {
+    var ch = ac.charts.takeoff;
+    var src = ac.sources[ch.source] || {};
+    var where = [esc(str(src.labelDe) || ch.source)];
+    var ref = refText(v.ref);
+    if (ref) where.push(ref);
+    return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL.takeoff + ' ' + esc(v.labelDe) +
+      ' <span class="perf-steps-src">· ' + where.join(', ') + '</span></th></tr>' + stepRows(v.takeoff, ch);
   }
 
   // Schritte einer Phase. Alle Werte stammen aus der Rechnung (p). Aus den Flugzeugdaten (ch) kommt nur bei der
@@ -1153,7 +1226,8 @@
   function stepRows(p, ch) {
     var h = '';
     var u = p.unit, lk = p.lookup, last = lastStep(p), w = p.wind;
-    h += noteRow('AFM-Tabelle in ' + u + ': ' + TEXT.calcAfm);
+    if (!lk) return stopRow('Ablesung');
+    h += noteRow('AFM-Tabelle in ' + u + ': ' + (isNum(lk.values.airbornePhase) ? TEXT.calcAfmAirborne : TEXT.calcAfm));
     if (lk.mass) {
       var mm = lk.mass;
       h += lookupRows(mm.upper, u, fmtInt(mm.upperKg) + '&nbsp;kg', false) +
@@ -1178,7 +1252,7 @@
       if (!p.ok && p.reason === 'wind-credit-limit') return h + stopRow(s + ', mehr als die Hälfte');
       h += stepRow(s, p.afterWind, u, last === 'wind');
     } else if (w.kt >= 1) {
-      h += noteRow('Gegenwind ' + w.kt + '&nbsp;kt: nicht angerechnet (keine Regel in den Flugzeugdaten)');
+      h += noteRow('Gegenwind ' + w.kt + '&nbsp;kt: ' + TEXT.calcNoWindRule);
     }
     if (!p.ok) return h + stopRow(p.reason === 'no-surface-rule' ? 'keine Korrektur für den Belag' : 'Rechenfehler');
     if (p.surface) {
@@ -1217,12 +1291,15 @@
   function stepsTable(rw, ac, mass, byMass) {
     return '<table class="perf-steps"><thead><tr><th></th><th scope="col">Rollstrecke</th><th scope="col">über 15 m</th></tr></thead>' +
       core.PHASES.map(function (ph) {
-        return '<tbody>' + phaseRows(ph, rw[ph], ac, mass, ph === 'takeoff' && byMass ? byMassRow(rw) : '') + '</tbody>';
+        var h = '<tbody>' + phaseRows(ph, rw[ph], ac, mass, ph === 'takeoff' && byMass ? byMassRow(rw) : '') + '</tbody>';
+        if (ph === 'takeoff') (rw.takeoffVariants || []).forEach(function (v) { h += '<tbody>' + variantRows(v, ac) + '</tbody>'; });
+        return h;
       }).join('') + '</table>';
   }
 
   // Erster Eintrag der Eingaben: Gewicht und Starttabelle(n)
-  function massEntry(mass) {
+  function massEntry(mass, ac) {
+    if (ac && ac.mass.role === 'table') return 'Gewicht ' + fmtInt(mass.maxKg) + '&nbsp;kg (einziges Gewicht der Tabellen)';
     if (mass.tableCount < 2) return 'Gewicht ' + fmtInt(mass.maxKg) + '&nbsp;kg (einzige Starttabelle)';
     if (!massDiffers(mass)) return 'Gewicht ' + fmtInt(mass.maxKg) + '&nbsp;kg (maximales Abfluggewicht)';
     if (mass.interpolated) {
@@ -1232,7 +1309,7 @@
     return 'Gewicht ' + fmtInt(mass.inputKg) + '&nbsp;kg, Starttabelle ' + fmtInt(mass.tableKg) + '&nbsp;kg';
   }
 
-  var QTY_LABEL = { pressureAltitude: 'Druckhöhe', temperature: 'Temperatur' };
+  var QTY_LABEL = { pressureAltitude: 'Druckhöhe', temperature: 'Temperatur', isaDeviation: 'Abweichung von ISA' };
 
   // Aufzählung «A», «A und B», «A, B und C»
   function listDe(items) {
@@ -1245,9 +1322,11 @@
      wie die Tabellen der Hinweis, dass die Tabellen dafür gelten. */
   function readingText(ac, res) {
     var by = { linear: [], nextHigher: [] };
-    ['pressureAltitude', 'temperature'].forEach(function (q) {
+    // Phasen mit Tabelle (ohne «keine Angabe im AFM», VERSION 11)
+    var withData = core.PHASES.filter(function (ph) { return ac.charts[ph].noData !== true; });
+    ['pressureAltitude', 'temperature', 'isaDeviation'].forEach(function (q) {
       var reads = {};
-      core.PHASES.forEach(function (ph) {
+      withData.forEach(function (ph) {
         ac.charts[ph].table.axes.forEach(function (a) { if (a.quantity === q) reads[a.read] = true; });
       });
       Object.keys(by).forEach(function (r) { if (reads[r]) by[r].push(QTY_LABEL[q]); });
@@ -1256,7 +1335,15 @@
     var s = [];
     if (by.linear.length) s.push(listDe(by.linear) + ' ' + TEXT.calcLinear + '.');
     if (by.nextHigher.length) s.push(listDe(by.nextHigher) + ': ' + TEXT.calcNextHigher + '.');
-    s.push(TEXT.calcBelow, TEXT.calcRound);
+    // Muster mit der Achse «Abweichung von ISA» bzw. ohne Windkorrektur im AFM (VERSION 11): eigene Sätze. Für alle
+    // anderen Muster bleibt es wörtlich bei TEXT.calcRound.
+    var isa = !!res.isa;
+    var windRule = withData.some(function (ph) { return !!headwindRule(ac.charts[ph]); });
+    s.push(TEXT.calcBelow);
+    if (isa) s.push(TEXT.calcIsa);
+    s.push(!isa && windRule ? TEXT.calcRound : 'Rundung zur längeren Strecke: Druckhöhe auf ganze ft aufgerundet, ' +
+      (isa ? 'Abweichung von ISA auf 0,1&nbsp;°C aufgerundet, ' : '') + (windRule ? 'Gegenwind abgerundet, ' : '') + 'Ergebnis aufgerundet. ' +
+      (windRule ? 'Gegenwind voll angerechnet.' : 'Gegenwind nicht angerechnet: Das AFM nennt keine Windkorrektur.'));
     var computed = res.runways.filter(function (rw) { return rw.computed; });
     var surf = computed.some(function (rw) {
       return core.PHASES.some(function (ph) { return rw[ph] && rw[ph].ok && rw[ph].surface; });
@@ -1266,7 +1353,7 @@
     } else {
       var same = {};
       computed.forEach(function (rw) {
-        core.PHASES.forEach(function (ph) { if (rw.surface === ac.charts[ph].base.surface) same[rw.surface] = true; });
+        withData.forEach(function (ph) { if (rw.surface === ac.charts[ph].base.surface) same[rw.surface] = true; });
       });
       var keys = Object.keys(same);
       if (keys.length === 1 && SURFACE_LABEL[keys[0]]) s.push('AFM-Tabellen für ' + SURFACE_LABEL[keys[0]] + ', ohne Belagszuschlag.');
@@ -1278,10 +1365,10 @@
     var h = ['<details class="perf-details"' + (open ? ' open' : '') + '><summary>Rechenweg und Quellen</summary><div class="perf-calc">'];
     // Eingaben der Rechnung, zuerst Gewicht und Starttabelle
     h.push('<p><span class="perf-calc-h">Eingaben:</span> ' + [
-      massEntry(mass),
+      massEntry(mass, ac),
       'Druckhöhe ' + fmtInt(ceilEps(res.pressureAltitudeFt)) + '&nbsp;ft (QNH ' + fmtQnh(res.input.qnhHpa) + '&nbsp;hPa, Platzhöhe ' +
         fmtInt(af.elevation.value) + '&nbsp;ft)',
-      'Temperatur ' + fmtDec(res.input.tempC, 1) + '&nbsp;°C',
+      'Temperatur ' + fmtDec(res.input.tempC, 1) + '&nbsp;°C' + (res.isa ? ' = ' + isaText(res.isa.deviationC, 1) + '&nbsp;°C' : ''),
       res.input.runwayWet ? 'Piste nass gerechnet' : 'Piste trocken gerechnet'
     ].join(' · ') + '</p>');
     // Ist der Start auf einer gerechneten Piste nicht möglich, steht unter jedem Start die Zeile je Starttabelle
@@ -1304,6 +1391,9 @@
     });
     // Lesehilfe so, wie die Daten abgelesen werden
     h.push('<p>' + readingText(ac, res) + ' ' + TEXT.calcLimits + '</p>');
+    // Weitere Angaben des Handbuchs zur Information (detailNotesDe, VERSION 11)
+    var more = (Array.isArray(ac.detailNotesDe) ? ac.detailNotesDe : []).filter(str);
+    if (more.length) h.push('<p><span class="perf-calc-h">' + TEXT.detailNotes + '</span> ' + more.map(esc).join(' ') + '</p>');
     h.push('</div></details>');
     return h.join('');
   }
@@ -1413,10 +1503,14 @@
       default: return stateHtml(TEXT.internal) + foot;
     }
     var hint = m.hintKind ? HINT_TEXT[m.hintKind] : '';
+    // Hinweise des Musters aus den Daten (VERSION 11): cardWarnDe gelb über den Pistenblöcken, cardNotesDe gedämpft darunter
+    var warn = str(m.ac.cardWarnDe) ? '<div class="perf-cond perf-warn" role="note">' + esc(m.ac.cardWarnDe) + '</div>' : '';
+    var notes = (Array.isArray(m.ac.cardNotesDe) ? m.ac.cardNotesDe : []).filter(str);
     return head + measHtml(m.a, m.res, m.nowMs) + conditionHtml(m.fg, m.rn, m.ws, m.ac, m.af, m.res) +
-      (hint ? '<div class="perf-hint">' + hint + '</div>' : '') +
-      '<div class="perf-grid">' + m.computed.map(function (rw) { return blockHtml(rw, m.mass); }).join('') + '</div>' +
+      (hint ? '<div class="perf-hint">' + hint + '</div>' : '') + warn +
+      '<div class="perf-grid">' + m.computed.map(function (rw) { return blockHtml(rw, m.mass, m.ac); }).join('') + '</div>' +
       factorLineHtml(m.ac) +
+      (notes.length ? '<div class="perf-hint">' + notes.map(esc).join(' ') + '</div>' : '') +
       detailsHtml(m.ac, m.af, m.res, m.detailsOpen, m.mass) + foot;
   }
 
@@ -1439,15 +1533,18 @@
      aufgeklappten Karte. Farben nur über Klassen.
      Umbruch: Eine Phase bricht nicht um (perf-nw). Die Phase mit der Strecke über 15 m ist ein inline-block
      (perf-t-ph) aus zwei nicht umbrechenden Teilen; sie wechselt als Ganzes auf die nächste Zeile und bricht nur dann
-     zwischen «Landung 286 m,» und «über 15 m 635 m» um, wenn sie allein breiter ist als die Zeile. */
+     zwischen «Landung 286 m,» und «über 15 m 635 m» um, wenn sie allein breiter ist als die Zeile.
+     VERSION 11: Mit charts.takeoff.teaserBasis «groundRoll» gilt beim Start nur die Rollstrecke (grün oder rot, kein
+     amber, kein «über 15 m»); eine Phase mit noData fehlt in der Zeile. */
   // Zeigt diese Phase eine Zahl? Nur wenn jede gerechnete Piste in der Phase einen Wert hat, sonst «kein Wert».
   function phaseHasValue(ph, computed) {
     return computed.every(function (r) { return r[ph] && r[ph].ok; });
   }
 
   // Eine Phase der Zeile: «Start 449 m», rot mit Hinweiswort, «Start kein Wert» bzw. bei amber
-  // «Start 375 m, über 15 m 646 m» (beide Zahlen amber, Hinweiswort hinter der Strecke über 15 m)
-  function teaserPhaseHtml(ph, computed) {
+  // «Start 375 m, über 15 m 646 m» (beide Zahlen amber, Hinweiswort hinter der Strecke über 15 m).
+  // rollOnly (charts.takeoff.teaserBasis «groundRoll», Nachtrag N1): nur die Rollstrecke zählt, rot bleibt, amber entfällt.
+  function teaserPhaseHtml(ph, computed, rollOnly) {
     var label = PHASE_LABEL[ph] + ' ';
     if (!phaseHasValue(ph, computed)) return '<span class="perf-nw">' + label + '<span class="perf-nov">' + TEASER.noValue + '</span></span>';
     var ps = computed.map(function (r) { return r[ph]; });
@@ -1458,7 +1555,7 @@
       return '<span class="perf-nw">' + label + '<b class="perf-red">' + fmtInt(v) + '&nbsp;m</b><span class="perf-sr"> ' + TEASER.srRed + '</span></span>';
     }
     // amber: Strecken über 15 m der Pisten, bei denen sie länger ist als verfügbar; gezeigt wird die grösste
-    var over = ps.filter(function (p) { return p.exceeds.overObstacle; }).map(function (p) { return p.m.overObstacle; });
+    var over = rollOnly ? [] : ps.filter(function (p) { return p.exceeds.overObstacle; }).map(function (p) { return p.m.overObstacle; });
     if (!over.length) return '<span class="perf-nw">' + label + '<b>' + fmtInt(v) + '&nbsp;m</b></span>';
     return '<span class="perf-t-ph"><span class="perf-nw">' + label + '<b class="perf-amber">' + fmtInt(v) + '&nbsp;m</b>,</span> ' +
       '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">' + fmtInt(Math.max.apply(null, over)) + '&nbsp;m</b>' +
@@ -1504,10 +1601,18 @@
       if (m.hintKind) head.push(HEAD_WORD[m.hintKind]);
       if (c.length === 1) head.push('Piste&nbsp;' + esc(c[0].id));
       else if (c.length > 2) head.push(c.length + ' Pisten');
-      var tag = m.afmTag && core.PHASES.some(function (ph) { return phaseHasValue(ph, c); });
+      // VERSION 11: benannte Startkonfiguration als eigenes Element nach dem Kopf; eine Phase ohne Angabe im AFM fehlt in der Zeile
+      var phases = core.PHASES.filter(function (ph) { return m.ac.charts[ph].noData !== true; });
+      var cfg = str(m.ac.charts.takeoff.labelDe);
+      // Nachtrag N1: beim Start mit teaserBasis «groundRoll» zählt für die Kurzzeile nur die Rollstrecke
+      var rollOnly = m.ac.charts.takeoff.teaserBasis === 'groundRoll';
+      var tag = m.afmTag && phases.some(function (ph) { return phaseHasValue(ph, c); });
       return '<span class="perf-t-head">' + head.join(' · ') + '</span>' +
         (tag ? '<span class="perf-t-tag">' + TEASER.afmTag + '</span>' : '') +
-        '<span class="perf-t-row">' + TEASER.roll + ': ' + core.PHASES.map(function (ph) { return teaserPhaseHtml(ph, c); }).join(' · ') + '</span>';
+        (cfg ? '<span class="perf-t-cfg">' + esc(cfg) + '</span>' : '') +
+        '<span class="perf-t-row">' + TEASER.roll + ': ' + phases.map(function (ph) {
+          return teaserPhaseHtml(ph, c, ph === 'takeoff' && rollOnly);
+        }).join(' · ') + '</span>';
     }
     var load = m.kind === 'loading' || m.kind === 'fgzo-pending';
     return '<span class="perf-t-head">' + TEASER.title + (m.ac ? ' · ' + esc(clip(m.ac.label, LABEL_MAX)) : '') + '</span>' +

@@ -251,7 +251,8 @@ test('Cessna trocken (K2): Auswahl, Kopf, Messwerte, nur Gegenwindpiste, Zustand
   const t = text(html);
   assert.ok(html.includes('<label class="perf-ac-label" for="perf-ac">Flugzeug wählen</label><select id="perf-ac" class="perf-select" aria-describedby="perf-ac-sub">'));
   assert.ok(html.includes('<select id="perf-ac" class="perf-select" aria-describedby="perf-ac-sub"><option value="c172d" selected>Cessna 172 JT-A G1000</option>' +
-    '<option value="p2010">Tecnam P2010</option><option value="c152">Cessna 152</option><option value="p2008">Tecnam P2008JC</option></select></div>' +
+    '<option value="p2010">Tecnam P2010</option><option value="c152">Cessna 152</option><option value="p2008">Tecnam P2008JC</option>' +
+    '<option value="mx7">Maule MX-7-235</option></select></div>' +
     '<div class="perf-ac-sub" id="perf-ac-sub"><span class="perf-nw">HB-TDA</span> · <span class="perf-nw">HB-TDB</span> · ' +
     '<span class="perf-nw">HB-TDC</span> · <span class="perf-nw">HB-TDD</span></div><div class="perf-mass">'), html);
   assert.ok(t.includes("Maximales Abfluggewicht 1'157 kg (2'550 lb) · Kurzstart- und Kurzlandetechnik · Motor TAE 125-02-114, Propeller MTV-6-A/190-69"), t);
@@ -346,11 +347,11 @@ test('Tecnam nass durch Regen: Hinweis ohne Zuschlag, Zahlen unverändert, Gewic
 
 /* ── Anzeige Cessna 152 ────────────────────────────────────── */
 
-test('Cessna 152 trocken (C2): Auswahl mit vier Mustern, Kopf, Zahlen, Rechenweg in ft, Quellen, Pflichthinweis', () => {
+test('Cessna 152 trocken (C2): Auswahl mit fünf Mustern, Kopf, Zahlen, Rechenweg in ft, Quellen, Pflichthinweis', () => {
   const html = render(wxPfa(), { aircraft: C152 });
   assertClean(html, 'C2');
   const t = text(html);
-  assert.equal((html.match(/<option /g) || []).length, 4);
+  assert.equal((html.match(/<option /g) || []).length, 5);
   assert.ok(html.includes('<option value="c172d">Cessna 172 JT-A G1000</option><option value="p2010">Tecnam P2010</option>' +
     '<option value="c152" selected>Cessna 152</option><option value="p2008">Tecnam P2008JC</option>'), html);
   // Eine Starttabelle: Kennzeichen, darunter statt des Felds der Satz zur einzigen Starttabelle
@@ -1366,7 +1367,7 @@ test('boot: Wechsel zur Cessna 152 und zurück; die gespeicherte Wahl gilt beim 
   await settle();
   env.win.LszkPerf.update(wxPfa());
   await settle();
-  assert.equal((env.content.innerHTML.match(/<option /g) || []).length, 4);
+  assert.equal((env.content.innerHTML.match(/<option /g) || []).length, 5);
   choose(env, 'c152');
   assert.equal(env.sel.querySelector('select').value, 'c152', 'Auswahl während des Ladens');
   assert.ok(!shown(env).includes('331 m'), 'Zahlen der Cessna 172 während des Ladens');

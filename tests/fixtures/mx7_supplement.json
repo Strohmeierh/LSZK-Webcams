@@ -1,0 +1,38 @@
+{
+  "noteDe": "Abschrift der Starttabellen aus dem Flughandbuch-Supplement für Segelflugzeugschlepp der Maule MX-7 HB-KCB (BAZL, 14. August 1989), Ziffer 3.1, Seite 72 der Datei AFM_Maule_HB-KCB.pdf (Scan, am vergrösserten Seitenbild gelesen am 06.12.2026). Je Zelle wie gedruckt: GND RUN ft, AIRBORNE PHASE ft, V1r ktas, V2r ktas; je Spalte ISA+x eine Zeile je Druckhöhe 0, 2000, 4000, 6000 ft. Unabhängig von perf/aircraft/mx7.json geführt; tests/perf-maule.test.js vergleicht beide.",
+  "quelle": {"titel":"Flughandbuch Supplement fuer Segelflugzeugschlepp, Flugzeug Maule MX-7","immatrikulation":"HB-KCB","werkNummer":"10069 C","datum":"14. August 1989","pdfSeite":72},
+  "schleppflugzeugKg": 880,
+  "schleppflugzeugLb": 1940,
+  "spalten": ["GND RUN (ft)","AIRBORNE PHASE (ft)","V1r (ktas)","V2r (ktas)"],
+  "pressureAltitudeFt": [0,2000,4000,6000],
+  "isaPlusDegC": [0,10,20,30],
+  "doppelsitzer": {
+    "titel": "Doppelsitzige Segelflugzeuge (ASK 21 MTOW 530 kg)",
+    "segelflugzeugKg": 530,
+    "zellen": {
+      "ISA+0": [[1010, 925, 51.3, 61.7], [1173, 1026, 52.9, 63.6], [1325, 1122, 54.4, 65.4], [1469, 1213, 55.8, 67.1]],
+      "ISA+10": [[1070, 953, 52.2, 62.8], [1227, 1051, 53.8, 64.6], [1374, 1144, 55.2, 66.3], [1514, 1233, 56.6, 68]],
+      "ISA+20": [[1125, 978, 53.1, 63.8], [1277, 1074, 54.6, 65.6], [1420, 1166, 55.9, 67.2], [1555, 1253, 57.3, 68.8]],
+      "ISA+30": [[1176, 1002, 53.9, 64.8], [1323, 1096, 55.3, 66.5], [1462, 1185, 56.6, 68.1], [1594, 1271, 57.9, 69.6]]
+    }
+  },
+  "einsitzer": {
+    "titel": "Einsitzige Segelflugzeuge (LS1-C MTOW 303 kg)",
+    "segelflugzeugKg": 303,
+    "zellen": {
+      "ISA+0": [[767, 866, 50.5, 60.7], [891, 961, 52, 62.5], [1008, 1050, 53.5, 64.3], [1117, 1135, 54.9, 65.9]],
+      "ISA+10": [[813, 892, 51.4, 61.8], [933, 984, 52.9, 63.5], [1045, 1071, 54.3, 65.2], [1151, 1154, 55.6, 66.8]],
+      "ISA+20": [[855, 915, 52.2, 62.8], [971, 1005, 53.6, 64.5], [1080, 1091, 55, 66.1], [1183, 1172, 56.3, 67.7]],
+      "ISA+30": [[894, 938, 53, 63.7], [1006, 1026, 54.4, 65.4], [1112, 1109, 55.7, 67], [1213, 1189, 57, 68.5]]
+    }
+  },
+  "unsicher": [
+    {"tabelle":"einsitzer ISA+0","zeileFt":4000,"spalte":"GND RUN","gelesen":1008},
+    {"tabelle":"einsitzer ISA+0","zeileFt":4000,"spalte":"AIRBORNE PHASE","gelesen":1050},
+    {"tabelle":"einsitzer ISA+0","zeileFt":4000,"spalte":"V1r","gelesen":53.5},
+    {"tabelle":"einsitzer ISA+0","zeileFt":4000,"spalte":"V2r","gelesen":64.3},
+    {"tabelle":"doppelsitzer ISA+0","zeileFt":2000,"spalte":"GND RUN","gelesen":1173},
+    {"tabelle":"doppelsitzer ISA+0","zeileFt":6000,"spalte":"AIRBORNE PHASE","gelesen":1213},
+    {"tabelle":"doppelsitzer ISA+20","zeileFt":6000,"spalte":"AIRBORNE PHASE","gelesen":1253}
+  ]
+}

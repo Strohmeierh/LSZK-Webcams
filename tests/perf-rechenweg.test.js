@@ -487,7 +487,7 @@ test('Rechenweg: Sonderzeilen – keine Windregel, kein Belag, über 40 kt, mehr
   const noWind = clone(C172D);
   core.PHASES.forEach((ph) => { noWind.charts[ph].corrections = noWind.charts[ph].corrections.filter((c) => c.kind !== 'headwind'); });
   let s = t(render(wxPfa(), { aircraft: noWind }));
-  assert.ok(s.includes('Tabellenwert 306 m 479 m Gegenwind 7 kt: nicht angerechnet (keine Regel in den Flugzeugdaten) Gras +15 % von 306 m = +45,9 m 351,9 m 524,9 m aufgerundet 352 m 525 m'), s);
+  assert.ok(s.includes('Tabellenwert 306 m 479 m Gegenwind 7 kt: nicht angerechnet (das AFM nennt keine Windkorrektur) Gras +15 % von 306 m = +45,9 m 351,9 m 524,9 m aufgerundet 352 m 525 m'), s);
   const noGrass = clone(C172D);
   noGrass.charts.takeoff.corrections = noGrass.charts.takeoff.corrections.filter((c) => c.kind !== 'surface');
   s = t(render(wxPfa(), { aircraft: noGrass }));

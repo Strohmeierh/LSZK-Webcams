@@ -17,6 +17,12 @@
    VERSION 8: Rechnung unverändert; nur die Anzeige (perf-ui.js, Tabellenausschnitt im Rechenweg) ist neu.
    VERSION 9: Rechnung unverändert (Anzeige: «≈» in den Gewichtszeilen).
    VERSION 10: Rechnung unverändert (Anzeige: Kurzzeile nennt bei amber auch die Strecke über 15 m).
+   VERSION 11 (Wunsch des Benutzers vom 06.12.2026, Maule MX-7-235 im Schlepp): Achse isaDeviation (Abweichung von ISA,
+   aus Temperatur und Druckhöhe gerechnet), Ausgabe airbornePhase (über 15 m = Rollstrecke + Abheben bis 15 m),
+   charts.landing.noData (Handbuch ohne Landestrecken), charts.takeoff.variants (weitere Starttabellen zur Information)
+   und mass.role «table» (das eine Gewicht der Tabellen statt des Höchstgewichts). Ohne diese Felder rechnet der Kern wie bisher.
+   Dazu (Nachtrag N1) charts.takeoff.teaserBasis «groundRoll»: nur geprüft, nicht gerechnet; die Anzeige färbt die
+   Kurzzeile dann nur nach der Rollstrecke.
    VERSION gleich dem ?v= in index.html und in perf/perf-ui.js halten. */
 (function (root, factory) {
   var api = factory();
@@ -25,7 +31,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 10;
+  var VERSION = 11;
 
   var EPS = 1e-9;
   var FT_M = 0.3048;
@@ -36,6 +42,9 @@
   var MAX_WIND_CREDIT = 0.5;    // verkürzt der Wind eine Strecke um mehr als die Hälfte: kein Wert
   var MAX_LOWER_WEIGHTS = 8;    // höchstens so viele weitere Starttabellen je Muster
   var MASS_TOL_KG = 1;          // gedruckte kg und gedruckte Pfund einer Tabelle dürfen höchstens so weit auseinanderliegen
+  var MAX_VARIANTS = 4;         // höchstens so viele weitere Starttabellen zur Information (charts.takeoff.variants)
+  var ISA_SEA_LEVEL_C = 15;     // ISA: 15 °C auf Meereshöhe …
+  var ISA_LAPSE_C_PER_1000FT = 1.98;   // … minus 1,98 °C je 1000 ft Druckhöhe
 
   // Plausible Eingabebereiche, ausserhalb: invalid-input
   var INPUT_RANGES = {
@@ -50,10 +59,16 @@
   var PHASES = ['takeoff', 'landing'];
   var AXES = {
     pressureAltitude: { unit: 'ft', range: [-2000, 20000], reads: ['nextHigher', 'linear'] },
-    temperature: { unit: 'degC', range: [-60, 60], reads: ['nextHigher', 'linear'] }
+    temperature: { unit: 'degC', range: [-60, 60], reads: ['nextHigher', 'linear'] },
+    // Abweichung der Temperatur von ISA in der Druckhöhe («ISA+10»); compute rechnet sie aus Temperatur und Druckhöhe
+    isaDeviation: { unit: 'degC', range: [-60, 60], reads: ['nextHigher', 'linear'] }
   };
   var MASS_READS = ['nextHigher', 'linear'];    // Ablesung über die Starttabellen (charts.takeoff.massRead)
   var OUTPUT_IDS = ['groundRoll', 'overObstacle'];
+  // Statt overObstacle darf eine Tabelle die Strecke vom Abheben bis 15 m nennen; über 15 m = Rollstrecke + diese
+  var AIRBORNE_ID = 'airbornePhase';
+  // charts.takeoff.teaserBasis (optional, Nachtrag N1): einziger erlaubter Wert; die Kurzzeile färbt dann nur nach der Rollstrecke
+  var TEASER_BASIS = 'groundRoll';
   var TABLE_MAX = { ft: 30000, m: 9000 };       // Tabellenwerte: 0 < Wert ≤ Grenze der Einheit
   var OBSTACLE_FT = 50;                         // die Anzeige schreibt «über 15 m»
   var CORRECTION_KINDS = ['headwind', 'surface', 'factor'];
@@ -119,16 +134,19 @@
       }
       if (ax.read === 'linear' && ax.values.length < 2) { err(p + '.values: Interpolation braucht zwei Werte'); axesOk = false; }
     });
+    if (seen.temperature && seen.isaDeviation) err(path + '.axes: temperature und isaDeviation zusammen');
     if (!Array.isArray(t.outputs) || t.outputs.length !== OUTPUT_IDS.length) { err(path + '.outputs falsch'); return; }
     var pos = {};
     var unit = tableUnit(t);
     if (!has(TABLE_MAX, unit)) err(path + '.outputs: Einheit unbekannt');
     t.outputs.forEach(function (o, n) {
-      if (!isObj(o) || !inList(OUTPUT_IDS, o.id) || has(pos, o.id)) { err(path + '.outputs[' + n + '] unbekannt'); return; }
+      if (!isObj(o) || !(inList(OUTPUT_IDS, o.id) || o.id === AIRBORNE_ID) || has(pos, o.id)) { err(path + '.outputs[' + n + '] unbekannt'); return; }
       if (o.unit !== unit) err(path + '.outputs[' + n + '].unit verschieden');
       pos[o.id] = n;
     });
-    if (!has(pos, 'groundRoll') || !has(pos, 'overObstacle') || !has(TABLE_MAX, unit)) return;
+    if (has(pos, 'overObstacle') && has(pos, AIRBORNE_ID)) { err(path + '.outputs: overObstacle und airbornePhase zusammen'); return; }
+    var airborne = has(pos, AIRBORNE_ID);
+    if (!has(pos, 'groundRoll') || !(has(pos, 'overObstacle') || airborne) || !has(TABLE_MAX, unit)) return;
     if (!isObj(t.obstacle) || t.obstacle.value !== OBSTACLE_FT || t.obstacle.unit !== 'ft') err(path + '.obstacle unbekannt');
     if (!axesOk) return;
     if (!shapeOk(t.cells, t.axes, 0, t.outputs.length, TABLE_MAX[unit])) { err(path + '.cells Form oder Wert falsch'); return; }
@@ -137,7 +155,7 @@
     forEachIndex(dims, function (idx) {
       if (bad) return;
       var c = cellAt(t.cells, idx);
-      if (!(c[pos.overObstacle] >= c[pos.groundRoll])) { bad = true; err(path + '.cells: Strecke über Hindernis kürzer als Rollstrecke'); return; }
+      if (!airborne && !(c[pos.overObstacle] >= c[pos.groundRoll])) { bad = true; err(path + '.cells: Strecke über Hindernis kürzer als Rollstrecke'); return; }
       // Nächsthöherer Wert und Interpolation sind nur konservativ, wenn die Tabelle in keiner Achse fällt
       for (var k = 0; k < dims.length && !bad; k++) {
         if (idx[k] + 1 >= dims[k]) continue;
@@ -265,6 +283,35 @@
     }
   }
 
+  /* Weitere Starttabellen zur Information (charts.takeoff.variants, optional), z. B. eine zweite Schleppkonfiguration.
+     Gleiche Achsen, Ausgaben und Einheit wie die Haupttabelle; jede hat id, labelDe, shortDe, title und ref.figure.
+     Die Haupttabelle braucht dann selbst labelDe und shortDe. Nicht zusammen mit lowerWeights. */
+  function validateVariants(ch, ph, path, err) {
+    var list = ch.variants;
+    if (list === undefined) return;
+    var p = path + '.variants';
+    if (ph !== 'takeoff') { err(p + ' nur beim Start erlaubt'); return; }
+    if (!Array.isArray(list) || list.length < 1 || list.length > MAX_VARIANTS) { err(p + ' falsch'); return; }
+    if (ch.lowerWeights !== undefined) { err(p + ' zusammen mit lowerWeights nicht erlaubt'); return; }
+    if (!isStr(ch.labelDe) || !isStr(ch.shortDe)) err(path + '.labelDe oder shortDe fehlt');
+    var ids = {};
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], q = p + '[' + i + ']';
+      if (!isObj(e) || typeof e.id !== 'string' || !/^[a-z0-9_-]{1,20}$/.test(e.id) || ids[e.id]) { err(q + '.id fehlt oder doppelt'); return; }
+      ids[e.id] = true;
+      if (!isStr(e.labelDe) || !isStr(e.shortDe)) err(q + '.labelDe oder shortDe fehlt');
+      if (!isObj(e.ref) || !isStr(e.ref.figure)) err(q + '.ref fehlt');
+      if (typeof e.title !== 'string') err(q + '.title fehlt');
+      var bad = false;
+      validateTable(e.table, q + '.table', function (m) { bad = true; err(m); });
+      if (bad) return;
+      if (JSON.stringify(e.table.axes) !== JSON.stringify(ch.table.axes) || JSON.stringify(e.table.outputs) !== JSON.stringify(ch.table.outputs)) {
+        err(q + '.table: Achsen oder Ausgaben anders als in der Haupttabelle');
+        return;
+      }
+    }
+  }
+
   // Text einer Ausnahme; wirft selbst nie (auch nicht bei einer Ausnahme mit Fallen)
   function errText(e) {
     try { return String(e && e.message || e); } catch (e2) { return 'unbekannter Fehler'; }
@@ -289,6 +336,14 @@
     if (!isStr(ac.id)) err('id fehlt');
     if (!isStr(ac.label)) err('label fehlt');
     if (!isObj(ac.mass) || !(isNum(ac.mass.kg) && ac.mass.kg > 0) || !(isNum(ac.mass.lb) && ac.mass.lb > 0)) err('mass unbekannt');
+    // mass.role «table»: mass ist nicht das Höchstgewicht, sondern das eine Gewicht, für das die Tabellen gelten
+    if (isObj(ac.mass) && ac.mass.role !== undefined) {
+      if (ac.mass.role !== 'table') err('mass.role unbekannt');
+      else if (!isStr(ac.mass.labelDe) || !isStr(ac.mass.noteDe)) err('mass.labelDe oder noteDe fehlt');
+      else if (isObj(ac.charts) && isObj(ac.charts.takeoff) && (ac.charts.takeoff.lowerWeights !== undefined || ac.charts.takeoff.massRead !== undefined)) {
+        err('mass.role «table»: lowerWeights und massRead nicht erlaubt');
+      }
+    }
     if (!isObj(ac.sources)) err('sources fehlt');
     if (!isObj(ac.charts)) {
       err('charts fehlt');
@@ -297,6 +352,15 @@
         var ch = ac.charts[ph];
         var p = 'charts.' + ph;
         if (!isObj(ch)) { err(p + ' fehlt'); return; }
+        // Phase ohne Angabe im Handbuch: nur die Landung, ausdrücklich deklariert, daneben nur noteDe
+        if (ch.noData !== undefined) {
+          if (ph !== 'landing' || ch.noData !== true) { err(p + '.noData nicht erlaubt'); return; }
+          if (!isStr(ch.noteDe)) err(p + '.noteDe fehlt');
+          Object.keys(ch).forEach(function (k) { if (k !== 'noData' && k !== 'noteDe') err(p + '.' + k + ' neben noData nicht erlaubt'); });
+          return;
+        }
+        // Farbe der Kurzzeile nur nach der Rollstrecke (Nachtrag N1): nur beim Start, nur der Wert «groundRoll»
+        if (ch.teaserBasis !== undefined && (ph !== 'takeoff' || ch.teaserBasis !== TEASER_BASIS)) err(p + '.teaserBasis nicht erlaubt');
         if (!isStr(ch.source) || !isObj(ac.sources) || !has(ac.sources, ch.source) || !isObj(ac.sources[ch.source])) err(p + '.source unbekannt');
         if (!isObj(ch.base) || !isStr(ch.base.surface) || !inList(SURFACE_CONDITIONS, ch.base.surfaceCondition)) err(p + '.base unbekannt');
         var tableBad = false;
@@ -304,6 +368,7 @@
         validateCorrections(ch.corrections, tableUnit(ch.table), p + '.corrections', err);
         // Ist die Haupttabelle schon fehlerhaft, bleibt es bei deren Meldung (das Ergebnis ist ohnehin bad-data)
         if (!tableBad) validateLowerWeights(ch, ph, ac.mass, p, err);
+        if (!tableBad) validateVariants(ch, ph, p, err);
         validateMassRead(ch, ph, ac.mass, p, err);
       });
     }
@@ -435,6 +500,11 @@
       c.values = {};
       table.outputs.forEach(function (o, n) { c.values[o.id] = cell[n]; });
     });
+    // Tabelle mit «Abheben bis 15 m» statt «über 15 m»: über 15 m = Rollstrecke + Abheben bis 15 m, auch je Ecke
+    if (has(values, AIRBORNE_ID)) {
+      values.overObstacle = values.groundRoll + values[AIRBORNE_ID];
+      corners.forEach(function (c) { c.values.overObstacle = c.values.groundRoll + c.values[AIRBORNE_ID]; });
+    }
     var idx = axes.map(function (a) { return a.index; });
     return {
       ok: true, axes: axes, values: values, corners: corners,
@@ -541,6 +611,23 @@
     res.exceeds = { groundRoll: mGr > availableM, overObstacle: mOb > availableM };
     res.ok = true;
     return res;
+  }
+
+  // Phase ohne Rechnung in der Form von computePhase: reason 'no-data' (das Handbuch hat keine Angabe) oder 'no-lookup'
+  function emptyPhase(reason, availableM, windKt) {
+    return {
+      ok: false, reason: reason, limitKt: null, unit: null, availableM: availableM, lookup: null, table: null,
+      wind: { kt: windKt, applied: false, type: null, percent: null, perKt: null, per: null, reduction: null, noRule: false },
+      afterWind: null, surface: null, factors: [], wetFactorMissing: false,
+      final: null, meters: null, m: null, exceeds: null
+    };
+  }
+
+  // Hat eine Tabelle des Musters die Achse «Abweichung von ISA»?
+  function usesIsa(aircraft) {
+    var tables = [aircraft.charts.takeoff.table];
+    if (aircraft.charts.landing.noData !== true) tables.push(aircraft.charts.landing.table);
+    return tables.some(function (t) { return t.axes.some(function (a) { return a.quantity === 'isaDeviation'; }); });
   }
 
   /* ── Abfluggewicht: Starttabellen und «Start möglich bis» ──── */
@@ -710,10 +797,18 @@
     var pa = pressureAltitudeFt(airfield.elevation.value, inp.qnhHpa);
     // Druckhöhe für die Tabellen auf ganze ft aufgerundet (zur längeren Strecke, gleich wie angezeigt)
     var paTable = Math.ceil(pa - EPS);
-    var axisInputs = { pressureAltitude: paTable, temperature: inp.tempC };
+    // Abweichung von ISA in der (aufgerundeten) Druckhöhe, auf 0,1 °C aufgerundet (zur längeren Strecke, gleich wie angezeigt)
+    var isaTempC = ISA_SEA_LEVEL_C - ISA_LAPSE_C_PER_1000FT * paTable / 1000;
+    var isaDev = Math.ceil((inp.tempC - isaTempC) * 10 - EPS) / 10;
+    if (isaDev === 0) isaDev = 0;               // −0 vermeiden
+    var isa = usesIsa(aircraft) ? { tempC: isaTempC, deviationC: isaDev } : null;
+    var landingNone = aircraft.charts.landing.noData === true;
+    var variants = aircraft.charts.takeoff.variants || null;
+    var axisInputs = { pressureAltitude: paTable, temperature: inp.tempC, isaDeviation: isaDev };
     var lookups = {};
     var above = [];
     PHASES.forEach(function (ph) {
+      if (ph === 'landing' && landingNone) { lookups[ph] = null; return; }
       var lk = ph === 'takeoff' ? massLookup(tables, br, axisInputs) : lookupTable(charts[ph].table, axisInputs);
       lookups[ph] = lk;
       if (!lk.ok) {
@@ -728,7 +823,9 @@
       }
     });
     if (above.length) {
-      return { ok: false, error: { code: 'above-range', above: above }, input: inp, pressureAltitudeFt: pa, pressureAltitudeTableFt: paTable };
+      var errRes = { ok: false, error: { code: 'above-range', above: above }, input: inp, pressureAltitudeFt: pa, pressureAltitudeTableFt: paTable };
+      if (isa) errRes.isa = isa;
+      return errRes;
     }
     var lightest = tables[tables.length - 1];
     var mode = null;
@@ -741,11 +838,20 @@
       };
       if (w.computed) {
         out.takeoff = computePhase(charts.takeoff, lookups.takeoff, rwy, w, inp.runwayWet, rwy.takeoffAvailable.value);
-        out.landing = computePhase(charts.landing, lookups.landing, rwy, w, inp.runwayWet, rwy.landingAvailable.value);
+        out.landing = landingNone ? emptyPhase('no-data', rwy.landingAvailable.value, w.kt)
+          : computePhase(charts.landing, lookups.landing, rwy, w, inp.runwayWet, rwy.landingAvailable.value);
         // Start mit einer Tabelle bzw. einem Gewicht mit derselben Kette (Wind, Belag, Faktoren, Nässe)
         var phaseWith = function (lk, table) {
           return computePhase(chartWithTable(aircraft.charts.takeoff, table), lk, rwy, w, inp.runwayWet, rwy.takeoffAvailable.value);
         };
+        // Weitere Starttabellen zur Information: gleiche Kette wie der Start
+        if (variants) {
+          out.takeoffVariants = variants.map(function (v) {
+            var lk = lookupTable(v.table, axisInputs);
+            return { id: v.id, labelDe: v.labelDe, shortDe: v.shortDe, title: v.title, ref: v.ref,
+              takeoff: lk.ok ? phaseWith(lk, v.table) : emptyPhase('no-lookup', rwy.takeoffAvailable.value, w.kt) };
+          });
+        }
         // Start je Starttabelle und daraus «möglich bis» (bei «linear» als Übersicht im Rechenweg)
         out.takeoffByMass = tables.map(function (t, i) {
           var p = out.takeoff;
@@ -775,7 +881,7 @@
       return out;
     });
     var interpKg = br.lower !== null;
-    return {
+    var res = {
       ok: true, error: null, input: inp, pressureAltitudeFt: pa, pressureAltitudeTableFt: paTable, mode: mode,
       lookups: lookups, runways: runways,
       // inputKg null: kein Gewicht eingegeben, gerechnet mit dem Höchstgewicht. table*: Starttabelle für das
@@ -793,6 +899,9 @@
       },
       computedCount: runways.filter(function (r) { return r.computed; }).length
     };
+    // nur bei Tabellen mit der Achse «Abweichung von ISA»: ISA-Temperatur in der Druckhöhe und die Abweichung, mit der gerechnet wurde
+    if (isa) res.isa = isa;
+    return res;
   }
 
   return {
