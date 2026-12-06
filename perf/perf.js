@@ -23,6 +23,8 @@
    und mass.role «table» (das eine Gewicht der Tabellen statt des Höchstgewichts). Ohne diese Felder rechnet der Kern wie bisher.
    Dazu (Nachtrag N1) charts.takeoff.teaserBasis «groundRoll»: nur geprüft, nicht gerechnet; die Anzeige färbt die
    Kurzzeile dann nur nach der Rollstrecke.
+   VERSION 12 (Nachbesserung nach der Prüfung vom 06.12.2026): Rechnung unverändert, nur strengere Prüfung der
+   Anzeigetexte aus den Daten (validateTexts; bei mass.role «table» ist cardWarnDe Pflicht).
    VERSION gleich dem ?v= in index.html und in perf/perf-ui.js halten. */
 (function (root, factory) {
   var api = factory();
@@ -31,7 +33,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 11;
+  var VERSION = 12;
 
   var EPS = 1e-9;
   var FT_M = 0.3048;
@@ -372,7 +374,34 @@
         validateMassRead(ch, ph, ac.mass, p, err);
       });
     }
+    validateTexts(ac, err);
     return { ok: errors.length === 0, errors: errors };
+  }
+
+  /* Anzeigetexte aus den Daten (VERSION 12): Wo sie stehen, sind sie Texte mit sichtbarem Inhalt bzw. nicht leere Listen
+     solcher Texte; sonst fehlte ein Hinweis still (die Anzeige zeigt nur Zeichenketten). Bei mass.role «table» ist der
+     gelbe Kasten cardWarnDe Pflicht (wofür die Werte gelten). Unbekannte Schlüssel bleiben erlaubt. */
+  function isText(v) { return typeof v === 'string' && v.trim().length > 0; }
+  function isTextList(v) { return Array.isArray(v) && v.length > 0 && v.every(isText); }
+  function validateTexts(ac, err) {
+    if (ac.cardWarnDe !== undefined && !isText(ac.cardWarnDe)) err('cardWarnDe kein Text');
+    ['cardNotesDe', 'detailNotesDe'].forEach(function (k) {
+      if (ac[k] !== undefined && !isTextList(ac[k])) err(k + ' keine Liste von Texten');
+    });
+    if (isObj(ac.mass)) {
+      ['labelDe', 'noteDe'].forEach(function (k) {
+        if (ac.mass[k] !== undefined && !isText(ac.mass[k])) err('mass.' + k + ' kein Text');
+      });
+      if (ac.mass.role === 'table' && ac.cardWarnDe === undefined) err('mass.role «table»: cardWarnDe fehlt');
+    }
+    if (!isObj(ac.charts)) return;
+    PHASES.forEach(function (ph) {
+      var ch = ac.charts[ph];
+      if (!isObj(ch)) return;
+      ['labelDe', 'shortDe', 'noteDe'].forEach(function (k) {
+        if (ch[k] !== undefined && !isText(ch[k])) err('charts.' + ph + '.' + k + ' kein Text');
+      });
+    });
   }
 
   /* Ablesung über die Starttabellen (charts.takeoff.massRead, freiwillig): «nextHigher» oder «linear», nur beim Start.

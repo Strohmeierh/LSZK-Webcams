@@ -1020,6 +1020,16 @@ test('Fail-closed: Monotonieprüfung allein (eine fallende Zelle, sonst gültig)
   assert.deepEqual([r.ok, r.error.code], [false, 'bad-data']);
 });
 
+test('Fail-closed: Prüfung «über 15 m ≥ Rollstrecke» allein (eine Zelle, sonst gültig und monoton; VERSION 12)', () => {
+  // Der Fall «15 m kürzer als Rollstrecke» oben verletzt zugleich die Monotonie; hier nur die eine Regel.
+  // 0 ft / −20 °C (kleinste Zelle): [201, 314] → [201, 200]; die Tabelle bleibt in beiden Achsen steigend.
+  const ac = clone(C172D);
+  ac.charts.takeoff.table.cells[0][0] = [201, 200];
+  assert.deepEqual(core.validateAircraft(ac), { ok: false, errors: ['charts.takeoff.table.cells: Strecke über Hindernis kürzer als Rollstrecke'] });
+  const r = core.compute(ac, AF, wx(15, 1013.25, 304, 5));
+  assert.deepEqual([r.ok, r.error.code], [false, 'bad-data']);
+});
+
 test('Schlussprobe im Kern: unplausible Zwischenwerte ergeben internal (direkt aufgerufen)', () => {
   // Mit geprüften Daten unerreichbar; darum computePhase direkt mit konstruierter Ablesung.
   const chart = C172D.charts.takeoff;                     // Hartbelag, Tabelle in m, Nässefaktor nur auf Gras

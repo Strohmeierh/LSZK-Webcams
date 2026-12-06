@@ -132,9 +132,9 @@ test('Ausschnitt: Daten – Zeilen Druckhöhe, Spalten Temperatur, in jeder Tabe
   assert.ok(n >= 14, n + ' Tabellen');
 });
 
-// VERSION 11 (06.12.2026): Maule MX-7-235 im Schlepp (tests/perf-maule.test.js)
-test('Version: Anzeige und Kern VERSION 11, ?v=11 in index.html', () => {
-  assert.deepEqual([ui.VERSION, core.VERSION], [11, 11]);
+// VERSION 12 (06.12.2026): strengere Prüfung der Anzeigetexte (tests/perf-maule.test.js); VERSION 11: Maule MX-7-235
+test('Version: Anzeige und Kern VERSION 12, ?v=12 in index.html', () => {
+  assert.deepEqual([ui.VERSION, core.VERSION], [12, 12]);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.ok(html.includes('<script defer src="perf/perf.js?v=11"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=11"></script>'));
+  assert.ok(html.includes('<script defer src="perf/perf.js?v=12"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=12"></script>'));
 });

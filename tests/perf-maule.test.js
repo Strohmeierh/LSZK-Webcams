@@ -224,6 +224,38 @@ test('Maule Validierung: jede unzulässige Form der neuen Felder ergibt bad-data
   expectBad('teaserBasis bei der Landung mit Tabelle', C172D, (ac) => { ac.charts.landing.teaserBasis = 'groundRoll'; }, 'charts.landing.teaserBasis nicht erlaubt');
 });
 
+test('Maule Validierung (VERSION 12): Anzeigetexte der Datei sind Texte bzw. Listen von Texten; bei role «table» ist cardWarnDe Pflicht', () => {
+  // alle fünf ausgelieferten Dateien gültig
+  [MX7, C172D, P2010, C152, P2008].forEach((ac) => assert.deepEqual(core.validateAircraft(ac), { ok: true, errors: [] }, ac.id));
+  // gültig: benannte Startkonfiguration auch ohne Varianten (Text)
+  const named = clone(C172D);
+  named.charts.takeoff.labelDe = 'mit Variante';
+  named.charts.takeoff.shortDe = 'Variante';
+  assert.equal(core.validateAircraft(named).ok, true);
+  expectBad('cardWarnDe als Liste', MX7, (ac) => { ac.cardWarnDe = [ac.cardWarnDe]; }, 'cardWarnDe kein Text');
+  expectBad('cardWarnDe leer', MX7, (ac) => { ac.cardWarnDe = '  '; }, 'cardWarnDe kein Text');
+  expectBad('cardWarnDe als Zahl bei der Cessna', C172D, (ac) => { ac.cardWarnDe = 5; }, 'cardWarnDe kein Text');
+  expectBad('cardNotesDe als Text', MX7, (ac) => { ac.cardNotesDe = 'x'; }, 'cardNotesDe keine Liste von Texten');
+  expectBad('cardNotesDe leer', MX7, (ac) => { ac.cardNotesDe = []; }, 'cardNotesDe keine Liste von Texten');
+  expectBad('cardNotesDe mit leerem Text', C172D, (ac) => { ac.cardNotesDe = ['a', '']; }, 'cardNotesDe keine Liste von Texten');
+  expectBad('detailNotesDe mit Zahl', MX7, (ac) => { ac.detailNotesDe = [5]; }, 'detailNotesDe keine Liste von Texten');
+  expectBad('detailNotesDe als Text bei der Cessna', C172D, (ac) => { ac.detailNotesDe = 'x'; }, 'detailNotesDe keine Liste von Texten');
+  expectBad('mass.labelDe als Zahl ohne role', C172D, (ac) => { ac.mass.labelDe = 5; }, 'mass.labelDe kein Text');
+  expectBad('mass.labelDe nur Leerzeichen', MX7, (ac) => { ac.mass.labelDe = '   '; }, 'mass.labelDe kein Text');
+  expectBad('mass.noteDe leer ohne role', C172D, (ac) => { ac.mass.noteDe = ''; }, 'mass.noteDe kein Text');
+  expectBad('mass.noteDe nur Leerzeichen', MX7, (ac) => { ac.mass.noteDe = ' '; }, 'mass.noteDe kein Text');
+  expectBad('Maule ohne cardWarnDe', MX7, (ac) => { delete ac.cardWarnDe; }, 'mass.role «table»: cardWarnDe fehlt');
+  expectBad('cardWarnDE statt cardWarnDe', MX7, (ac) => { ac.cardWarnDE = ac.cardWarnDe; delete ac.cardWarnDe; }, 'mass.role «table»: cardWarnDe fehlt');
+  expectBad('takeoff.labelDe als Zahl ohne Varianten', C172D, (ac) => { ac.charts.takeoff.labelDe = 5; }, 'charts.takeoff.labelDe kein Text');
+  expectBad('takeoff.shortDe leer ohne Varianten', C172D, (ac) => { ac.charts.takeoff.shortDe = ''; }, 'charts.takeoff.shortDe kein Text');
+  expectBad('landing.labelDe als Zahl', C172D, (ac) => { ac.charts.landing.labelDe = 7; }, 'charts.landing.labelDe kein Text');
+  expectBad('landing.noteDe nur Leerzeichen', MX7, (ac) => { ac.charts.landing.noteDe = '   '; }, 'charts.landing.noteDe kein Text');
+  // ohne diese Felder bleibt die Cessna gültig (keine Sperre unbekannter Schlüssel)
+  const extra = clone(C172D);
+  extra.unbekannt = 5;
+  assert.equal(core.validateAircraft(extra).ok, true);
+});
+
 test('Maule Validierung: «über 15 m ≥ Rollstrecke» gilt weiter für Tabellen mit overObstacle, nicht für airbornePhase', () => {
   // Bei der Maule ist AIRBORNE PHASE oft kürzer als GND RUN (925 < 1010): gültig, weil über 15 m die Summe ist
   assert.ok(MX7.charts.takeoff.table.cells[0][0][1] < MX7.charts.takeoff.table.cells[0][0][0]);
@@ -416,6 +448,14 @@ test('Maule Karte H1: Gewichtssatz statt Feld, Kopf, gelber Kasten, Pistenblock 
     '<tr><th scope="row">Landung</th><td class="perf-na" colspan="3">keine Angabe im AFM</td></tr></tbody>'), b);
   assert.ok(!p.body.includes('laut AFM nicht möglich'), 'kein «Start mit … kg laut AFM nicht möglich»');
   assert.equal(block(p.body, '12'), null, 'nur die Gegenwindpiste');
+  // VERSION 12 (Befund 3 des Prüfers): die Landung ohne Angabe im AFM ergibt keine Feststellung, auch keinen «Rechenfehler»
+  const findings = (h) => h.match(/<div class="perf-finding [^"]*">[^<]*<\/div>/g) || [];
+  assert.ok(!p.body.includes('Rechenfehler'), 'kein Rechenfehler');
+  assert.deepEqual(findings(b), ['<div class="perf-finding perf-amber">Start mit Doppelsitzer im Schlepp (530\u00a0kg): Strecke über 15 m länger als die verfügbare Länge.</div>']);
+  const calm = parts(wxPfa({ tempC: 28, qnhHpa: 1008, windDir: null, windKt: 0 })).body;
+  assert.ok(!calm.includes('Rechenfehler'));
+  assert.deepEqual([findings(block(calm, '12')).length, findings(block(calm, '30')).length], [2, 1]);
+  assert.ok(findings(block(calm, '12'))[1].includes('Start mit Einsitzer im Schlepp (303\u00a0kg): Strecke über 15 m länger'), findings(block(calm, '12'))[1]);
   assert.ok(p.body.includes('<div class="perf-hint">' + MX7.cardNotesDe.join(' ') + '</div>'));
   assert.ok(p.body.endsWith('<div class="perf-foot">' + ui.TEXT.advice + '</div>'));
 });
@@ -491,6 +531,32 @@ test('Maule Anzeige: sauber in allen Fällen, Texte aus den Daten escaped, Leseh
   const all = p.mass + p.body + p.teaser;
   ['<b>fett', '<i>x', '<script>', '<u>', '<s>E', '<img'].forEach((w) => assert.ok(!all.includes(w), w));
   assert.ok(p.body.includes('Achtung &lt;b&gt;fett&lt;/b&gt;') && p.teaser.includes('mit &lt;u&gt;Doppel&lt;/u&gt;'));
+  // VERSION 12 (Befund 4 des Prüfers): jeder Anzeigetext der Datei mit <b>, an jeder Stelle, an der er erscheint, escaped.
+  // Windstill (H2): Auf Piste 12 hat auch der Einsitzer eine Feststellung, so erscheint variants[].labelDe im Pistenblock.
+  const B = { 'cardWarnDe': 'W', 'cardNotesDe.0': 'N', 'detailNotesDe.0': 'D', 'mass.labelDe': 'ML', 'mass.noteDe': 'MN',
+    'charts.takeoff.labelDe': 'TL', 'charts.takeoff.shortDe': 'TS', 'charts.takeoff.variants.0.labelDe': 'VL',
+    'charts.takeoff.variants.0.shortDe': 'VS', 'charts.landing.noteDe': 'LN' };
+  const bold = clone(MX7);
+  Object.keys(B).forEach((k) => {
+    const keys = k.split('.'), last = keys.pop();
+    keys.reduce((o, x) => o[x], bold)[last] = 'x <b>' + B[k] + '</b> y';
+  });
+  assert.equal(core.validateAircraft(bold).ok, true);
+  const q = parts(wxPfa({ tempC: 28, qnhHpa: 1008, windDir: null, windKt: 0 }), { aircraft: bold });
+  const out = q.mass + q.body + q.teaser;
+  // die Seite selbst setzt Zahlen in <b>; roh darf keiner der Datentexte erscheinen
+  Object.keys(B).forEach((k) => assert.ok(!out.includes('<b>' + B[k] + '</b>'), 'roh: ' + k));
+  const esc = (k) => 'x &lt;b&gt;' + B[k] + '&lt;/b&gt; y';
+  Object.keys(B).forEach((k) => assert.ok(out.includes(esc(k)), k));
+  // an den einzelnen Stellen: Kopf (mass.labelDe), Gewichtssatz (mass.noteDe), Pistenblock und Rechenweg (Varianten-labelDe),
+  // Landung im Rechenweg (landing.noteDe)
+  assert.ok(q.body.startsWith('<div class="perf-head">' + esc('mass.labelDe') + ' 880&nbsp;kg'), q.body.slice(0, 200));
+  assert.ok(q.mass.includes('<div class="perf-mass-one">' + esc('mass.noteDe') + '</div>'));
+  assert.ok(block(q.body, '12').includes('<div class="perf-finding perf-amber">Start ' + esc('charts.takeoff.variants.0.labelDe') + ': Strecke über 15 m'), block(q.body, '12'));
+  const qc = calcOf(q.body);
+  assert.ok(qc.includes('<th colspan="3" scope="rowgroup">Start ' + esc('charts.takeoff.variants.0.labelDe') + ' <span class="perf-steps-src">'), qc);
+  assert.ok(qc.includes('<tr><td class="perf-steps-note" colspan="3">' + esc('charts.landing.noteDe') + '</td></tr>'), qc);
+  assert.ok(qc.includes(esc('detailNotesDe.0')) && q.body.includes('<div class="perf-hint">' + esc('cardNotesDe.0') + ' ' + MX7.cardNotesDe[1]));
   Object.keys(OTHERS).forEach((id) => {
     const h = calcOf(parts(H1(), { aircraft: OTHERS[id] }).body);
     assert.ok(h.includes(ui.TEXT.calcRound), id);

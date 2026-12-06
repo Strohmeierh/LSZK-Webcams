@@ -36,6 +36,8 @@
    Mit charts.takeoff.teaserBasis «groundRoll» (Nachtrag N1, Entscheid des Benutzers) färbt beim Start nur die
    Rollstrecke die Kurzzeile: grün oder rot, nie amber und ohne «über 15 m»; die Karte bleibt unverändert.
    Für Muster ohne diese Felder ist die Ausgabe unverändert.
+   VERSION 12 (Nachbesserung nach der Prüfung vom 06.12.2026): Anzeige unverändert; der Kern prüft die Anzeigetexte
+   aus den Daten strenger.
    Browser: window.LszkPerf = { update, version, _tick }. Node: reine Funktionen für die Tests.
    VERSION gleich dem ?v= in index.html und in perf/perf.js halten.
    Browsercode in ES2015, ohne Optional Chaining, Nullish Coalescing und Lookbehind. */
@@ -48,7 +50,7 @@
 }(typeof self !== 'undefined' ? self : this, function (core) {
   'use strict';
 
-  var VERSION = 11;
+  var VERSION = 12;
 
   var STALE_MIN = 45;          // Messwerte älter: keine Zahlen
   var FUTURE_MIN = 5;          // Messzeit weiter in der Zukunft: keine Zahlen
