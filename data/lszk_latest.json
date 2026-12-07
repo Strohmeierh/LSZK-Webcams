@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-07T12:51:11+00:00",
+  "fetched_at_utc": "2026-12-07T13:01:14+00:00",
   "station_last_received_utc": "2026-12-06T06:05:09+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
@@ -8,34 +8,34 @@
       {
         "date": "2026-12-07",
         "morning": {
-          "weatherCode": 2,
+          "weatherCode": 6,
           "weatherDesc": "",
-          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Sunny.png",
-          "temp": 1,
+          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/PartlyCloudyDay.png",
+          "temp": -1,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
         "afternoon": {
-          "weatherCode": 108,
-          "weatherDesc": "Partly Cloudy",
+          "weatherCode": 6,
+          "weatherDesc": "Scattered Clouds",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/PartlyCloudyDay.png",
           "temp": -3,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
         "evening": {
-          "weatherCode": 6,
-          "weatherDesc": "Scattered Clouds",
-          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/PartlyCloudyNight.png",
+          "weatherCode": 1,
+          "weatherDesc": "Clear",
+          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Clear.png",
           "temp": -5,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
         "night": {
-          "weatherCode": 14,
-          "weatherDesc": "Overcast",
+          "weatherCode": 11,
+          "weatherDesc": "Broken Clouds",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
-          "temp": -4,
+          "temp": -5,
           "chanceofrain": 0,
           "rainInInches": 0.0
         }
@@ -52,12 +52,12 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "-2",
-    "hiTempDate": 1796601371408,
+    "hiTempDate": 1796601373871,
     "loTemp": "-68",
-    "loTempDate": 1796606231408,
+    "loTempDate": 1796606233871,
     "wind": "0",
     "gust": "3",
-    "gustAt": 1796598671408,
+    "gustAt": 1796598673871,
     "humidity": "0",
     "rain": "0.0",
     "seasonalRain": "642.8",
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 0.2,
           "DAY": 0.0,
+          "MONTH": 0.2,
           "YEAR": 642.8
         },
         "convertedValues": {
-          "MONTH": "0.2",
           "DAY": "0.0",
+          "MONTH": "0.2",
           "YEAR": "642.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
