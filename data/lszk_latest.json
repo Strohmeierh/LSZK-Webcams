@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-07T09:51:14+00:00",
+  "fetched_at_utc": "2026-12-07T10:01:13+00:00",
   "station_last_received_utc": "2026-12-06T06:05:09+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
@@ -9,9 +9,9 @@
         "date": "2026-12-07",
         "morning": {
           "weatherCode": 1,
-          "weatherDesc": "Sunny",
+          "weatherDesc": "",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Sunny.png",
-          "temp": -1,
+          "temp": 1,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
@@ -52,12 +52,12 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "-2",
-    "hiTempDate": 1796601374655,
+    "hiTempDate": 1796601373329,
     "loTemp": "-68",
-    "loTempDate": 1796606234655,
+    "loTempDate": 1796606233329,
     "wind": "0",
     "gust": "3",
-    "gustAt": 1796598674655,
+    "gustAt": 1796598673329,
     "humidity": "0",
     "rain": "0.0",
     "seasonalRain": "642.8",
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 0.2,
           "DAY": 0.0,
+          "MONTH": 0.2,
           "YEAR": 642.8
         },
         "convertedValues": {
-          "MONTH": "0.2",
           "DAY": "0.0",
+          "MONTH": "0.2",
           "YEAR": "642.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
