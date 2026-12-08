@@ -434,7 +434,7 @@ test('index.html: Wetter-Panel, Thermik-Karte, Ampel und KI-Fenster zeigen ft', 
    "aiThousands(aiFtRound(536 + aglM)) + '&nbsp;ft</div>'", ">MSL<br>≈&nbsp;' + aiThousands(aiFtRound(aglM)) + '&nbsp;ft über Platz",
    "'~' + fmtFt(Math.min(best.top, best.lcl)) + '&nbsp;ft'", "'Cu-Basis ~' + fmtFt(best.lcl) + '&nbsp;ft MSL'",
    'function fmtFt(m2) { return aiThousands(aiFtRound(m2)); }',
-   "\">Wind ' + aiFeet(3000) + ' ' + w + ' (zerrissen, Lee)","aiDabsLevel(str(t.unten))", "aiDabsLevel(str(t.oben))", 'ftMap = aiDabsFtMap(d)'
+   "\">Wind ' + aiFeet(3000) + ' ' + w + ' (zerrissen, Lee)",'aiDabsLevel(r.unten)', 'aiDabsLevel(r.oben)', 'ftMap = aiDabsFtMap(d)'
   ].forEach((s) => assert.ok(SRC.includes(s), 'fehlt: ' + s));
   // Auslösetemperatur weiter mit 2'000 m MSL gerechnet (nur die Beschriftung ist neu)
   assert.ok(SRC.includes('var eZiel = envT(noon.pts, 2000);') && SRC.includes('DALR * (2000 - elev) - EXC'));

@@ -70,6 +70,16 @@ test('Sperre im Briefing: einmal, ganz oben, rot; Headline und Text ohne die Spe
   assert.ok(t.includes("Am Platz weht Wind aus Südwest mit 4 kt, Böen bis 8 kt. Der Himmel ist bedeckt mit einer Basis um 3'600 ft MSL."), t);
   assert.ok(!html.includes('ai-status" style="border-left-color:#ef4444') && !t.includes('Lage für Lokalflüge') && !t.includes('nicht möglich'), t);
   assert.ok(!t.includes('Helikopterbetrieb;') && count(t, 'Helikopterbetrieb') === 1, t);
+  // DABS (Wunsch 08.12.): bei Sperre keine Ampelzeile oben (kein Statuskasten), der Abschnitt unten bleibt
+  assert.ok(!html.includes('<span>DABS: ') && html.includes('<div class="ai-sec">DABS – erste Richtung</div>'), html);
+});
+
+test('Gegenrichtung zum Luftraum-Hinweis (N-C, 08.12.2026): Lage «schlecht» bleibt rot mit rundem Punkt; Sperrkasten rot', () => {
+  const html = env().modal(record({ platz: PLATZ_OFFEN, briefing: { lage: 'schlecht', headline: 'Regen', text: 'Regen und tiefe Basis.', fgzo_hinweis: '' } }));
+  assert.ok(html.includes('<div class="ai-st-row"><span class="brf-dot" style="background:#ef4444"></span><span>Lage für Lokalflüge: schlecht</span></div>'), html);
+  assert.ok(html.includes('<div class="ai-headline"><span class="brf-dot" style="background:#ef4444"></span>'), html);
+  // Sperrkasten: roter Rand und rot hinterlegt (kein Hinweis-Gelb)
+  assert.ok(/\n {4}\.ai-sperre \{ [^}]*border-left: 3px solid #ef4444; background: rgba\(239, 68, 68, 0\.14\);/.test(SRC));
 });
 
 test('Sperre erst nach dem Briefing laut FGZO: Kasten «Aktuell laut FGZO», aktueller Stand; Text des offenen Briefings bleibt', () => {
@@ -96,6 +106,11 @@ test('Offener Platz unverändert: Headline mit Lage-Punkt, Statuskasten mit Plat
     '<span>Platz offen, LOW TRAFFIC, Piste DRY <span class="ai-muted">(FGZO-Stand 21.11.2026, 07:40)</span></span></div>'), html);
   assert.ok(html.includes('<span>Lage für Lokalflüge: mässig</span>') && !html.includes('ai-sperre'));
   assert.ok(text(html).includes(' Wind aus Südwest mit 4 kt.') && !text(html).includes('Piste DRY. Wind'), 'Platzzeile im Text nicht doppelt');
+  // DABS-Ampelzeile (Wunsch 08.12.) als letzte Zeile im Statuskasten; ohne Speicher gilt der Stand des Briefings
+  // (geschützte Leerzeichen im Zusatz, darum über n() verglichen)
+  assert.ok(n(html).includes('<span>Lage für Lokalflüge: mässig</span></div><div class="ai-st-row"><span class="brf-dot" style="background:#10b981"></span>' +
+    '<span>DABS: keine Einträge – keine Einschränkung durch das DABS <span class="ai-muted">· Stand Briefing</span></span></div></div>'), html);
+  assert.equal(count(html, '<span>DABS: '), 1);
 });
 
 test('Noch kein Briefing, aber Platz laut FGZO gesperrt: derselbe rote Kasten', () => {
@@ -138,7 +153,8 @@ test('DABS leer (21.11.: «There are no planned activities»): Kopf mit Gültigk
   const html = env().dabs(record(), new FakeDate());
   assert.ok(html.includes('<div class="ai-row"><b>Gültig für heute, Sa 21.11.</b> · Version 1, herausgegeben am Vortag (20.11. 15:31 LT)</div>'), html);
   assert.equal(count(html, '<span>Keine Einträge im DABS – keine Einschränkung durch das DABS.</span>'), 1);
-  assert.ok(html.endsWith('<div class="brf-src">neue Versionen um 09:00, 13:00 und 16:00 LT · LT = Lokalzeit</div>'), html);
+  // ohne DABS-Speicher (Rückfall auf das Briefing) sagt die Fusszeile, woher der Stand kommt (Wunsch 08.12.)
+  assert.ok(html.endsWith('<div class="brf-src">Stand des Briefings, übrige Einträge nur im Original · neue Versionen um 09:00, 13:00 und 16:00 LT · LT = Lokalzeit</div>'), html);
   assert.ok(!html.includes('0 von 0') && !html.includes('Stand Version') && !html.includes('Keine DABS-Einträge im Fluggebiet'));
   assert.ok(html.includes('<b>Nur eine erste Richtung, ersetzt kein DABS-Briefing.</b>'), 'Pflichthinweis bleibt');
   // «keine Einschränkung» nur, wenn das DABS selbst leer meldet (leer === true vom Job, Befund 1 des Prüfers):
@@ -163,8 +179,15 @@ test('DABS mit Treffern: Kopf «herausgegeben 08:45 LT», Liste, Zähler und Fil
     filter: 'Fluggebiet X', treffer: [{ gebiet: 'LSR14', notam: 'W1/26', zeit: '08:00–15:00 LT', unten: 'GND', oben: '3000m / 9850ft', text: 'MIL UAV', karte: true, unsicher: false }] } });
   const html = env().dabs(d, new FakeDate());
   assert.ok(html.includes('<b>Gültig für heute, Sa 21.11.</b> · Version 2, herausgegeben 08:45 LT</div>'));
-  assert.ok(n(html).includes("<b>LSR14 · W1/26</b> 08:00–15:00 LT · GND bis 9'850 ft MSL<br>MIL UAV</div>") && !html.includes('Keine Einträge im DABS'), n(html));
-  assert.ok(html.endsWith('<div class="brf-src">1 von 12 Einträgen · Fluggebiet X · neue Versionen um 09:00, 13:00 und 16:00 LT · LT = Lokalzeit</div>'), html);
+  // Treffer als Kasten (Wunsch 08.12.); im Rückfall ohne «jetzt aktiv», nur «heute gemeldet»: leeres gelbes Dreieck, gelber Rand,
+  // keine eigene Hinterlegung (Hinweis statt Ampel, 08.12. abends); nirgends Rot
+  assert.ok(!html.includes('#ef4444'), html);
+  assert.ok(n(html).includes('<div class="ai-status ai-hb ai-hb-spaeter" style="border-left-color:#f59e0b"><div class="ai-st-row">' +
+    '<svg class="ai-hw" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2 L11 10 H1 Z" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
+    "<span>LSR14 · W1/26: heute gemeldet</span></div><div class=\"ai-hb-zusatz\">08:00–15:00 LT · GND bis 9'850 ft MSL</div><div class=\"ai-hb-zusatz\">MIL UAV</div></div>") &&
+    !html.includes('Keine Einträge im DABS'), n(html));
+  assert.ok(html.endsWith('<div class="brf-src">1 von 12 Einträgen im Fluggebiet · Fluggebiet X · Stand des Briefings, übrige Einträge nur im Original · ' +
+    'neue Versionen um 09:00, 13:00 und 16:00 LT · LT = Lokalzeit</div>'), html);
   // keine Treffer im Fluggebiet: wie bisher «Keine DABS-Einträge im Fluggebiet gefunden.», nicht «leer»
   const ohne = env().dabs(record({ dabs: Object.assign({}, d.dabs, { treffer: [] }) }), new FakeDate());
   assert.ok(ohne.includes('Keine DABS-Einträge im Fluggebiet gefunden.') && ohne.includes('0 von 12 Einträgen') && !ohne.includes('Keine Einträge im DABS'), ohne);
