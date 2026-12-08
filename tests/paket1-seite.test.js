@@ -866,7 +866,8 @@ function vqCsv(tMs, w) {
   return 'Station/Location;Date;tre200s0;ure200s0;tde200s0;fu3010z0;fu3010z1;dkl010z0;pp0qnhs0;prestas0;rre150z0\n' +
     'KLO;' + s + ';6.0;70;1.0;10.0;15.0;250;1033.0;960.0;0.0\nPFA;' + s + ';' + (w || W) + '\n';
 }
-// Open-Meteo wie mit forecast_days=2 und den 16 Feldern, 48 h ab 08.12. 00:00 Ortszeit
+// Open-Meteo wie mit forecast_days=2 und den 16 Feldern aus Paket 1, 48 h ab 08.12. 00:00 Ortszeit (die sieben Felder
+// aus Paket 2 fehlen hier; der Zeitstrahl zeigt dafür «–», geprüft in tests/paket2-seite.test.js)
 function omAntwort(wind) {
   const time = [];
   for (let i = 0; i < 48; i++) time.push('2026-12-' + (i < 24 ? '08' : '09') + 'T' + p2(i % 24) + ':00');
@@ -879,7 +880,10 @@ function omAntwort(wind) {
 }
 const OM_FELDER = ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation_probability', 'precipitation', 'cloud_cover', 'cape',
   'weather_code', 'temperature_2m', 'dew_point_2m', 'temperature_850hPa', 'temperature_700hPa', 'temperature_500hPa',
-  'geopotential_height_850hPa', 'geopotential_height_700hPa', 'geopotential_height_500hPa'];
+  'geopotential_height_850hPa', 'geopotential_height_700hPa', 'geopotential_height_500hPa',
+  // Paket 2 (08.12.2026): Zeitstrahl «Prognose nächste 6 h»
+  'visibility', 'cloud_cover_low', 'freezing_level_height', 'wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_700hPa',
+  'wind_direction_700hPa'];
 // Netz: eingefrorene Datendateien vom 08.12.2026 (Speck seit 08:28 UTC ohne Empfang), Messwerte bis 13:30 UTC
 function netzOk(url, w) {
   if (url === PFA_URL) return pfaCsv(Date.parse('2026-12-08T13:20:00Z'), w);
@@ -985,7 +989,7 @@ test('Rauchtest: Start ohne Speicher, alles geladen: Schnittstelle, Böen-Chip s
     assert.ok(chips.includes('Böen 16 kt') && chips.some((c) => c.startsWith('Platz')) && chips.some((c) => c.startsWith('CAPE')), chips.join(' | '));
     s.t.openBrfModal();
     assert.ok(s.els['brf-modal-content'].innerHTML.includes('Wind / Böen am Platz'), 'Wind-Eintrag im Erklärfenster');
-    // genau ein Open-Meteo-Abruf mit allen 16 Feldern und 48 h
+    // genau ein Open-Meteo-Abruf mit allen 23 Feldern (seit Paket 2) und 48 h
     const om = s.fetched.filter((u) => u.startsWith('https://api.open-meteo.com/'));
     assert.equal(om.length, 1, om.join('\n'));
     assert.ok(om[0].includes('&forecast_days=2&wind_speed_unit=kn&timezone=Europe%2FZurich') && !om[0].includes('forecast_hours'), om[0]);
