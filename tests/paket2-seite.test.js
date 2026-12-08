@@ -1,4 +1,4 @@
-// Paket 2 (08.12.2026), Seite LSZK: Zeitstrahl «Prognose nächste 6 h» unter der Ampel und Verlauf am Platz im Wetter-Panel.
+// Paket 2 (08.12.2026), Seite LSZK: Zeitstrahl «Prognose nächste 6 h» und Verlauf am Platz, beide im Wetter-Panel.
 // Einbindung (HTML, Aufrufe), Daten aus dem einen Open-Meteo-Abruf (23 Felder), Start aus dem Speicher (auch mit der Prognose
 // aus Paket 1 mit 16 Feldern), Minutentakt, Tag mit und ohne Betriebsschluss laut FGZO (wie die Sonnenzeile), Bänder Thermik
 // (briefing.thermik) und DABS (gleich aiDabsAmpel des KI-Fensters; kein ED-R 132), Tipp-Verhalten, Fehler in einem Band oder im
@@ -219,16 +219,23 @@ const linien = (vl) => [...vl.matchAll(/<polyline class="(p2-vl-[wbs])" points="
 const zuletzt = (vl) => { const m = /<div class="p2-vl-text">(zuletzt [^<]*)<\/div>/.exec(vl); return m ? m[1] : null; };
 
 /* ════════ Einbindung ════════ */
-test('Einbindung: #p2-zeit nach Ampel und Rechner (vor dem Wetter-Panel), Karte Verlauf nach den Messwerten direkt vor #om-card, kein Knopf im Kopf', () => {
+test('Einbindung: #p2-zeit nur im Wetter-Panel (Wunsch 08.12.2026), nach der Karte Verlauf (unter den Messwerten), direkt vor ' +
+  '#om-card; Startbildschirm wie vor Paket 2; kein Knopf im Kopf', () => {
   assert.equal(SRC.split('id="p2-zeit"').length - 1, 1);
-  const bar = SRC.indexOf('<div id="briefing-bar"'), perf = SRC.indexOf('<details class="perf-box"'), box = SRC.indexOf('<div id="p2-zeit"');
-  assert.ok(bar > 0 && perf > bar && box > perf && SRC.indexOf('</details>', perf) < box, 'Reihenfolge Ampel, Rechner, Zeitstrahl');
-  assert.ok(SRC.includes('  </details>\n\n  <!-- Paket 2: Zeitstrahl «Prognose nächste 6 h» (Open-Meteo, Tagesgrenzen mit Betriebsschluss laut FGZO, ' +
-    'DABS, Thermik);\n       Antippen klappt auf, ein Band springt zu den Einzelheiten. Gezeichnet von p2Zeigen (aus renderBriefing). -->\n' +
-    '  <div id="p2-zeit" style="display:none;"></div>\n\n  <!-- ===== WETTER-PANEL ===== -->\n  <div class="wx-panel" id="wx-panel">'));
+  const perf = SRC.indexOf('<details class="perf-box"'), panel = SRC.indexOf('<div class="wx-panel" id="wx-panel">');
+  const box = SRC.indexOf('<div id="p2-zeit"'), vl = SRC.indexOf('<div class="wx-card" id="p2-verlauf-card"'), om = SRC.indexOf('<div class="wx-card" id="om-card"');
+  assert.ok(perf > 0 && panel > perf && vl > panel && box > vl && om > box, 'Reihenfolge Rechner, Wetter-Panel, Verlauf, Zeitstrahl, Trend');
+  assert.ok(SRC.includes('  </details>\n\n  <!-- ===== WETTER-PANEL ===== -->\n  <div class="wx-panel" id="wx-panel">'),
+    'zwischen Rechner und Wetter-Panel nur der Kommentar');
   assert.ok(SRC.includes('    <div class="wx-card" id="p2-verlauf-card" style="display:none;">\n' +
     '      <div class="wx-card-title" id="p2-verlauf-titel">Verlauf am Platz – letzte 3 h</div>\n      <div id="p2-verlauf"></div>\n' +
-    '    </div>\n\n    <div class="wx-card" id="om-card" style="display:none;">'));
+    '    </div>\n\n    <!-- Paket 2: Zeitstrahl «Prognose nächste 6 h» (Open-Meteo, Tagesgrenzen mit Betriebsschluss laut FGZO, DABS, Thermik),\n' +
+    '         nur hier im Wetter-Panel (Wunsch 08.12.2026); Antippen klappt auf, ein Band springt zu den Einzelheiten.\n' +
+    '         Gezeichnet von p2Zeigen (aus renderBriefing). -->\n' +
+    '    <div id="p2-zeit" style="display:none;"></div>\n\n    <div class="wx-card" id="om-card" style="display:none;">'));
+  let tiefe = 0;                           // #p2-zeit liegt im Element #wx-panel (gleiche Tiefe wie die Karten)
+  for (const m of SRC.slice(panel, box).matchAll(/<(\/?)div\b/g)) tiefe += m[1] ? -1 : 1;
+  assert.equal(tiefe, 1, '#p2-zeit direkt im Wetter-Panel');
   assert.ok(SRC.indexOf('<div id="wx-content">') < SRC.indexOf('id="p2-verlauf-card"'), 'Verlauf unter der Karte der Messwerte');
   const kopf = SRC.slice(SRC.indexOf('<header'), SRC.indexOf('</header>'));
   assert.ok(kopf.length > 0 && !/p2|Prognose nächste/.test(kopf), 'kein neuer Knopf im Seitenkopf');
@@ -240,7 +247,7 @@ test('Einbindung im Skript: P2 unter P1, p2Zeigen als erste Anweisung nach if (!
   assert.ok(SRC.includes("(Quellen 'pfa' und 'smn', im Speicher 24 Zeilen), darum kein eigenes keep. */\n" +
     "    var P2 = { an: true, hoehe: 'ft', frisch: 60, verlauf: 180, luecke: 25, tsd: \"'\" };\n"));
   assert.ok(SRC.includes("      var bar = document.getElementById('briefing-bar');\n      if (!bar) return;\n" +
-    '      try { p2Zeigen(Date.now()); } catch (e) {}   // Paket 2: Zeitstrahl unter der Ampel; ein Fehler dort lässt die Ampel stehen\n'));
+    '      try { p2Zeigen(Date.now()); } catch (e) {}   // Paket 2: Zeitstrahl im Wetter-Panel; ein Fehler dort lässt die Ampel stehen\n'));
   assert.ok(SRC.includes('    function omZeigen(r, now) {\n      p2Fc = r;'));
   assert.ok(SRC.includes('          if (aiModalOpen()) renderAiModal();\n          try { p2Zeigen(Date.now()); } catch (e) {}'));
   assert.ok(SRC.includes("    function wxZeigen(r, now) {\n      var el = document.getElementById('wx-content');\n" +
@@ -749,4 +756,13 @@ test('Verlauf: jeder Abruf setzt die Karte; der gespeicherte Stand gilt bis 60 m
   assert.deepEqual([s.window.LSZK_WX.src, s.el('p2-verlauf-card').style.display], ['pfa', '']);
   assert.ok(zuletzt(s.el('p2-verlauf').innerHTML).startsWith('zuletzt 15:30: '), zuletzt(s.el('p2-verlauf').innerHTML));
   assert.deepEqual(s.errors, []);
+});
+
+test('KI-Fenster schliessen: Fokus zurück auf den Knopf im Kopf, ohne die Seite zu rollen (Zeitstrahl im Wetter-Panel)', () => {
+  const i = SRC.indexOf('    function closeAiModal() {'), j = SRC.indexOf('\n    }\n', i);
+  assert.ok(i >= 0 && j > i, 'closeAiModal');
+  const f = SRC.slice(i, j);
+  assert.equal(f.split("      if (b) b.focus({ preventScroll: true });").length, 2, f);
+  assert.ok(!/\.focus\(\)/.test(f), 'kein focus() ohne preventScroll: ' + f);
+  assert.equal(SRC.split('.focus({ preventScroll: true })').length, 2, 'nur in closeAiModal');
 });
