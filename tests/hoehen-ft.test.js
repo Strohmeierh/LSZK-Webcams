@@ -405,7 +405,8 @@ test('Wolkenbasis-Kachel: Spread × 122 m über Platz 536 m, in ft MSL und ft ü
 
 /* ── (h) Thermik-Karte (renderThermik) mit einem warmen Modellprofil ── */
 test('Thermik-Karte: Arbeitshöhe und Cu-Basis in ft, Auslösetemperatur weiter für 2000 m gerechnet', () => {
-  const RT = cut('    function renderThermik(d) {', '    /* ── Wetterradar LSZK');
+  // seit Paket 1 (08.12.2026) mit zweitem Parameter stand (Fusszeile aus dem Speicher); hier ohne: frischer Abruf
+  const RT = cut('    function renderThermik(d, stand) {', '    /* ── Wetterradar LSZK');
   const els = { 'thermik-card': { style: { display: 'none' } }, 'thermik-content': { innerHTML: '' } };
   const run = new Function('document', 'calcSunTimes', 'renderBriefing', 'briefing',
     CODE + RT + '\nreturn renderThermik;')({ getElementById: (id) => els[id] || null }, () => ({ rise: '07:30', set: '17:00' }), () => {}, {});
