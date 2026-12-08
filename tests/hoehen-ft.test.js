@@ -348,7 +348,8 @@ test('KI-Fenster: Text, Headline, Regionen, Kameras mit DABS-Zuordnung; Himmel, 
   }
   const KI = cut('    function escHtml(s) {', '    /* ── Flugplatzstatus FGZO') +
     cut('    /* ── KI-Briefing (data/ai_status.json', '    function aiMetaText()');
-  const make = new Function('briefing', 'storeGet', 'FGZO_FRESH_MIN', 'Date',
+  // FGZO_URL (Link der Platzzeile seit 08.12.2026 abends) steht ausserhalb des Schnitts
+  const make = new Function('briefing', 'storeGet', 'FGZO_FRESH_MIN', 'Date', 'FGZO_URL',
     KI + '\nreturn function (d) { ai.data = d; return aiModalHtml(); };');
   const corpus = fixture('hoehen_korpus.json');
   const txt = (w) => corpus.find((c) => c.where === 'ai_status_8eb1def.json ' + w).in;
@@ -369,7 +370,7 @@ test('KI-Fenster: Text, Headline, Regionen, Kameras mit DABS-Zuordnung; Himmel, 
       { gebiet: 'LSR11A', unten: '2150m / 7000ft', oben: '9600m / 31500ft', zeit: '14:00–18:30 LT', text: 'S-chanf' },
       { gebiet: 'LSR39B', unten: '2750m / 9000ft', oben: 'FL130', zeit: '14:00–16:00 LT', text: 'Brisen' }] }
   };
-  const html = make({}, () => null, 45, FakeDate)(d);
+  const html = make({}, () => null, 45, FakeDate, 'https://fgzo.ch/status/')(d);
   // keine Zahl mit normalem Leerzeichen vor «ft»: Text, Felder, Thermik und DABS-Liste halten mit NBSP zusammen
   assert.ok(!/\d ft\b/.test(html.replace(/&#39;/g, "'")), 'normales Leerzeichen vor ft: ' + (/.{40}\d ft\b.{10}/.exec(html) || [''])[0]);
   const flat = plain(html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'")).replace(/\s+/g, ' ');

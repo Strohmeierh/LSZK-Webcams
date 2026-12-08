@@ -198,6 +198,11 @@
     .ai-status { margin: 10px 0 2px; padding: 8px 10px; border-left: 3px solid #64748b; background: rgba(148, 163, 184, 0.10); border-radius: 0 6px 6px 0; }
     .ai-st-row { display: flex; gap: 8px; align-items: baseline; font-size: 0.86rem; font-weight: 600; line-height: 1.45; color: var(--text); }
     .ai-st-row + .ai-st-row { margin-top: 4px; }
+    /* Statuszeilen als Link (Wunsch 08.12. abends): ganze Zeile klickbar, Text und Farbe wie bisher, unterstrichen bei Hover
+       und Tastaturfokus; der gedämpfte Pfeil (↓ Sprung im Fenster, ↗ nach aussen) zeigt es auch am Handy */
+    a.ai-st-link { text-decoration: none; cursor: pointer; }
+    a.ai-st-link:hover > span { text-decoration: underline; } a.ai-st-link:focus-visible > span { text-decoration: underline; }
+    .ai-st-pfeil { color: var(--text-muted); font-weight: 400; }
     .ai-st-row .brf-dot { transform: translateY(1px); }
     .ai-st-row .ai-muted { font-size: 0.74rem; }
     /* Platz gesperrt (Wunsch 21.11.: einmal und prominent): roter Kasten ganz oben im KI-Fenster */
@@ -2115,7 +2120,7 @@
     var AI_LAGE = {
       gut:      { label: 'gut',      color: '#10b981' },
       maessig:  { label: 'mässig',   color: '#f59e0b' },
-      schlecht: { label: 'schlecht', color: '#ef4444' }
+      schlecht: { label: 'schwierig', color: '#ef4444' }   // Anzeige «schwierig» (Wunsch 08.12. abends), Schlüssel bleibt
     };
     var AI_MAPS = {
       basis_quelle: { kamera: 'Kamera', metar: 'METAR', taupunkt: 'Taupunkt', kombiniert: 'kombiniert', keine_wolken: 'keine Wolken', unbekannt: '' },
@@ -2331,6 +2336,34 @@
       return '<svg class="ai-hw" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2 L11 10 H1 Z" fill="' + (lvl === 2 ? AI_HW : 'none') +
         '" stroke="' + AI_HW + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     }
+    // Statuszeilen oben als Link (Wunsch 08.12. abends): Sprung im Fenster zum Abschnitt (DABS, ED-R 132) oder Link nach
+    // aussen (Statusseite des Platzes). Ziele, href und Klassen nur aus festen Konstanten, nie aus dem Datensatz; ohne Ziel im selben
+    // Fenster bleibt die Zeile ein <div> ohne Pfeil. Der Pfeil hängt mit geschütztem Leerzeichen am letzten Wort.
+    var AI_ZIEL = { dabs: 'ai-ziel-dabs', hb: 'ai-ziel-hb' };
+    function aiStZeile(marke, text, href, extern) {   // text schon maskiert; href nur «#» + AI_ZIEL oder eine feste Adresse
+      if (!href) return '<div class="ai-st-row">' + marke + '<span>' + text + '</span></div>';
+      return '<a class="ai-st-row ai-st-link ' + (extern ? 'ai-st-extern" href="' + href + '" target="_blank" rel="noopener">'
+        : 'ai-st-sprung" href="' + href + '">') + marke + '<span>' + text +
+        '<span class="ai-st-pfeil" aria-hidden="true">\u00a0' + (extern ? '↗' : '↓') + '</span></span></a>';
+    }
+    function aiHatZiel(html, ziel) {       // wird das Sprungziel im selben Fenster gezeichnet? (feste id, Datensatz maskiert)
+      return typeof html === 'string' && html.indexOf(' id="' + ziel + '"') >= 0;
+    }
+    function aiSprung(ev) {                // Klick am Fensterinhalt (delegiert, übersteht das Neuzeichnen): Ziel nach oben, Adresse bleibt
+      var a = ev && ev.target;
+      while (a && a.nodeType === 1 && !(a.tagName === 'A' && /(^| )ai-st-sprung( |$)/.test(a.className))) a = a.parentNode;
+      if (!a || a.nodeType !== 1) return;
+      ev.preventDefault();
+      var ziel = document.getElementById(String(a.getAttribute('href') || '').slice(1)), body = ziel;
+      while (body && !(body.nodeType === 1 && /(^| )brf-modal-body( |$)/.test(body.className))) body = body.parentNode;
+      if (!ziel || !body || body.nodeType !== 1) return;
+      var top = Math.max(0, body.scrollTop + ziel.getBoundingClientRect().top - body.getBoundingClientRect().top);
+      var ruhig = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var de = document.documentElement;
+      if (typeof body.scrollTo === 'function' && de && de.style && 'scrollBehavior' in de.style) {
+        body.scrollTo({ top: top, behavior: ruhig ? 'auto' : 'smooth' });
+      } else body.scrollTop = top;            // altes Safari: scrollTo ohne Optionen
+    }
     // Ausgabezeiten des DABS in Lokalzeit (wie DABS_MARKS und DABS_VERSION_LEAD_MIN im Job): [Ausgabe, frühester Stand, Hinweis ab]
     var AI_DABS_MARKS = [['09:00', '08:00', '09:20'], ['13:00', '12:00', '13:20'], ['16:00', '15:00', '16:20']];
     function aiClip(v, n) {                // wie clip() im Job: Leerraum zusammenfassen, höchstens n Zeichen, dann «…»
@@ -2463,14 +2496,15 @@
       if (m.nHinweis) return { c: AI_GREY, lvl: 0, txt: 'kein Gebiet im Fluggebiet gemeldet' + hw };
       return { c: AI_GREY, lvl: 0, txt: 'kein Eintrag im Fluggebiet gefunden' + (m.aussen.length ? ' · ' + m.aussen.length + ' ausserhalb' : '') };
     }
-    function aiDabsZeileOben(m) {          // Zeile im Statuskasten oben; geschützte Leerzeichen halten «Version 2» zusammen
+    function aiDabsZeileOben(m, sprung) {  // Zeile im Statuskasten oben, mit sprung als Link zum DABS-Abschnitt (AI_ZIEL.dabs);
+                                           // geschützte Leerzeichen halten «Version 2» zusammen
       var a = aiDabsAmpel(m), zus = '';
       if (m.zustand === 'ok') {
         zus = m.art === 'briefing' ? 'Stand\u00a0Briefing'
           : ((typeof m.x.version === 'number' && isFinite(m.x.version)) ? 'Version\u00a0' + m.x.version : '') + (m.ueberholt ? ', evtl. überholt' : '');
       }
-      return '<div class="ai-st-row">' + aiHwMarke(a.lvl, a.c) + '<span>DABS: ' + escHtml(a.txt) +
-        (zus ? ' <span class="ai-muted">·\u00a0' + escHtml(zus.replace(/^, /, '')) + '</span>' : '') + '</span></div>';
+      return aiStZeile(aiHwMarke(a.lvl, a.c), 'DABS: ' + escHtml(a.txt) +
+        (zus ? ' <span class="ai-muted">·\u00a0' + escHtml(zus.replace(/^, /, '')) + '</span>' : ''), sprung ? '#' + AI_ZIEL.dabs : '', false);
     }
     function aiDabsKasten(r) {             // Eintrag im Fluggebiet: Kasten wie ED-R 132 (gelb hinterlegt = jetzt aktiv, gelber Rand = heute noch)
       var f = (r.beendet || !r.karte) ? 0 : r.lvl;   // Hinweise ohne Kartengebiet und Beendete bleiben grau
@@ -2533,7 +2567,7 @@
     function aiDabsHtml(d, now) {        // DABS-Abschnitt mit Banner wie bisher, Rumpf aus dem Kern; ohne Speicher und DABS-Feld keiner
       var m = aiDabs(d, now);
       if (!m) return '';
-      return '<div class="ai-sec">DABS – erste Richtung</div>' +
+      return '<div class="ai-sec" id="' + AI_ZIEL.dabs + '">DABS – erste Richtung</div>' +
         '<div class="ai-banner warn"><b>Nur eine erste Richtung, ersetzt kein DABS-Briefing.</b> ' +
         'Automatischer Auszug nach Lage, Höhe und Zeit; er kann unvollständig oder überholt sein. Massgebend: ' +
         '<a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener noreferrer">Original-DABS (PDF)</a>.</div>' +
@@ -2595,6 +2629,7 @@
       var pm = (pz && typeof pz.text === 'string') ? /^([\s\S]*?)\s*(\(FGZO-Stand[^)]*\))\s*$/.exec(pz.text) : null;
       var txt = typeof b.text === 'string' ? b.text : '';
       var dm = aiDabs(d, now);       // DABS (Wunsch 08.12.): Hinweiszeile wie ED-R 132, Zustand zur Anzeigezeit gerechnet
+      var dh = aiDabsHtml(d, now);   // Abschnitt vorab: die Zeile oben verlinkt nur, wenn er hier wirklich gezeichnet wird
       if (st.sperre) {
         // Für Flächenflugzeuge gesperrt (im Briefing oder inzwischen laut FGZO): die Sperre steht einmal, ganz oben
         // (Wunsch 21.11.); Headline und Text ohne die wiederholte Sperre, kein Statuskasten mit «Lage für Lokalflüge»
@@ -2611,11 +2646,11 @@
         // Platzstatus und Lage hervorgehoben (Wunsch 15.11.); Farben nur aus festen Maps, nie aus dem Datensatz
         html += '<div class="ai-status" style="border-left-color:' + AI_PLATZ_COLOR[pzKey] + '">';
         if (pz && typeof pz.text === 'string' && pz.text) {
-          html += '<div class="ai-st-row">' + dot(AI_PLATZ_COLOR[pzKey]) +
-            '<span>' + escHtml(pm ? pm[1] : pz.text) + (pm ? muted(pm[2]) : '') + '</span></div>';
+          // Klick öffnet die Statusseite der FGZO in neuem Tab (Wunsch 08.12. abends); Adresse fest, nie aus dem Datensatz
+          html += aiStZeile(dot(AI_PLATZ_COLOR[pzKey]), escHtml(pm ? pm[1] : pz.text) + (pm ? muted(pm[2]) : ''), FGZO_URL, true);
         }
         html += '<div class="ai-st-row">' + dot(lg ? lg.color : AI_GREY) +
-          '<span>Lage für Lokalflüge: ' + (lg ? lg.label : '–') + '</span></div>' + (dm ? aiDabsZeileOben(dm) : '') + '</div>';
+          '<span>Lage für Lokalflüge: ' + (lg ? lg.label : '–') + '</span></div>' + (dm ? aiDabsZeileOben(dm, aiHatZiel(dh, AI_ZIEL.dabs)) : '') + '</div>';
       }
 
       // ältere Datensätze beginnen noch mit der Platzzeile: hier nicht ein zweites Mal zeigen
@@ -2656,7 +2691,7 @@
       });
       if (regHtml) html += '<div class="ai-sec">Regionen</div>' + regHtml;
       html += aiThermikHtml(d, st);
-      html += aiDabsHtml(d, now);
+      html += dh;
 
       var cams = Array.isArray(d.kameras) ? d.kameras.filter(function (k) { return k && typeof k === 'object'; }) : [];
       if (cams.length) {
@@ -4410,6 +4445,7 @@
       m.querySelector('.brf-modal-backdrop').addEventListener('click', closeAiModal);
       document.getElementById('ai-modal-close').addEventListener('click', closeAiModal);
       document.getElementById('ai-modal-close2').addEventListener('click', closeAiModal);
+      document.getElementById('ai-modal-content').addEventListener('click', aiSprung);   // Sprünge aus der Statuszeile (delegiert)
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && m.classList.contains('open')) closeAiModal();
       });

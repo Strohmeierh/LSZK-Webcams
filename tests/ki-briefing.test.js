@@ -4,6 +4,8 @@
 // – DABS: Version 1 eines Tages erscheint am Vortag, gilt aber für den Tag («Gültig für heute, Sa 21.11.»); ein leeres
 //   DABS heisst «keine Einschränkung durch das DABS» (grüne Zeile), statt zweier unlesbarer Einträge.
 // – Fuss des Fensters: rote Zeile «Diese Information ersetzt keine Flugplanung.»
+// – 08.12.2026 abends: «Lage für Lokalflüge: schwierig» statt «schlecht» (Schlüssel und Rot bleiben); die Platzzeile öffnet die
+//   Statusseite der FGZO in neuem Tab, die DABS-Zeile springt zum Abschnitt DABS.
 // Der Test schneidet den KI-Block aus index.html (wie hoehen-ft.test.js) und rechnet mit gestellter Uhr.
 // Aufruf im Repo-Root: node --test
 'use strict';
@@ -28,11 +30,26 @@ class FakeDate extends Date {
   static now() { return NOW; }
 }
 // briefing = Ampel-Daten der Seite (briefing.platz = aktueller FGZO-Stand), wie im Browser
-function env(briefing) {
-  return new Function('briefing', 'storeGet', 'FGZO_FRESH_MIN', 'Date', KI +
-    '\nreturn { modal: function (d) { ai.data = d; return aiModalHtml(); }, ohne: aiOhneSperre, box: aiSperreBox, dabs: aiDabsHtml };')(
-    briefing || {}, () => null, 45, FakeDate);
+const FGZO_URL = /\n {4}var FGZO_URL = '([^']*)';/.exec(SRC)[1];
+function fakeDoc() {
+  const els = {};
+  const mk = () => { const cls = new Set(), attrs = {}; return { style: {}, textContent: '', title: '', hidden: false,
+    set className(v) { cls.clear(); String(v).split(/\s+/).filter(Boolean).forEach((c) => cls.add(c)); }, get className() { return [...cls].join(' '); },
+    classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), contains: (c) => cls.has(c) },
+    setAttribute: (k, v) => { attrs[k] = String(v); }, getAttribute: (k) => (k in attrs ? attrs[k] : null) }; };
+  return { els, getElementById: (id) => (els[id] = els[id] || mk()) };
 }
+function env(briefing) {
+  const doc = fakeDoc();
+  return new Function('briefing', 'storeGet', 'FGZO_FRESH_MIN', 'Date', 'FGZO_URL', 'document', KI +
+    '\nreturn { modal: function (d) { ai.data = d; return aiModalHtml(); }, ohne: aiOhneSperre, box: aiSperreBox, dabs: aiDabsHtml,' +
+    ' button: function (d) { ai.data = d; renderAiButton(); return document.getElementById(\'ai-toggle\'); }, AI_LAGE: AI_LAGE, AI_MAPS: AI_MAPS };')(
+    briefing || {}, () => null, 45, FakeDate, FGZO_URL, doc);
+}
+// Statuszeilen als Link (08.12. abends): Pfeil mit geschütztem Leerzeichen am Textende, aria-hidden
+const PFEIL = (p) => '<span class="ai-st-pfeil" aria-hidden="true">' + String.fromCharCode(0xa0) + p + '</span>';
+const PLATZ_A = '<a class="ai-st-row ai-st-link ai-st-extern" href="https://fgzo.ch/status/" target="_blank" rel="noopener">';
+const DABS_A = '<a class="ai-st-row ai-st-link ai-st-sprung" href="#ai-ziel-dabs">';
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', '+00:00');
 const MIN = 60000;
 const PLATZ_ZU = { flaeche: 'gesperrt', grund: 'nur Helikopterbetrieb',
@@ -71,12 +88,15 @@ test('Sperre im Briefing: einmal, ganz oben, rot; Headline und Text ohne die Spe
   assert.ok(!html.includes('ai-status" style="border-left-color:#ef4444') && !t.includes('Lage für Lokalflüge') && !t.includes('nicht möglich'), t);
   assert.ok(!t.includes('Helikopterbetrieb;') && count(t, 'Helikopterbetrieb') === 1, t);
   // DABS (Wunsch 08.12.): bei Sperre keine Ampelzeile oben (kein Statuskasten), der Abschnitt unten bleibt
-  assert.ok(!html.includes('<span>DABS: ') && html.includes('<div class="ai-sec">DABS – erste Richtung</div>'), html);
+  assert.ok(!html.includes('<span>DABS: ') && html.includes('<div class="ai-sec" id="ai-ziel-dabs">DABS – erste Richtung</div>'), html);
+  // bei Sperre kein Link nach aussen und kein Sprung oben (der Sperrkasten bleibt, wie er war)
+  assert.ok(!html.includes('ai-st-link') && !html.includes('href="#ai-ziel-dabs"'), html);
 });
 
-test('Gegenrichtung zum Luftraum-Hinweis (N-C, 08.12.2026): Lage «schlecht» bleibt rot mit rundem Punkt; Sperrkasten rot', () => {
+test('Gegenrichtung zum Luftraum-Hinweis (N-C, 08.12.2026): Lage «schlecht» bleibt rot mit rundem Punkt, Anzeige «schwierig»; Sperrkasten rot', () => {
   const html = env().modal(record({ platz: PLATZ_OFFEN, briefing: { lage: 'schlecht', headline: 'Regen', text: 'Regen und tiefe Basis.', fgzo_hinweis: '' } }));
-  assert.ok(html.includes('<div class="ai-st-row"><span class="brf-dot" style="background:#ef4444"></span><span>Lage für Lokalflüge: schlecht</span></div>'), html);
+  assert.ok(html.includes('<div class="ai-st-row"><span class="brf-dot" style="background:#ef4444"></span><span>Lage für Lokalflüge: schwierig</span></div>'), html);
+  assert.ok(!html.includes('Lage für Lokalflüge: schlecht'), html);
   assert.ok(html.includes('<div class="ai-headline"><span class="brf-dot" style="background:#ef4444"></span>'), html);
   // Sperrkasten: roter Rand und rot hinterlegt (kein Hinweis-Gelb)
   assert.ok(/\n {4}\.ai-sperre \{ [^}]*border-left: 3px solid #ef4444; background: rgba\(239, 68, 68, 0\.14\);/.test(SRC));
@@ -102,15 +122,51 @@ test('Offener Platz unverändert: Headline mit Lage-Punkt, Statuskasten mit Plat
   const html = env().modal(record({ platz: PLATZ_OFFEN, briefing: { lage: 'maessig', headline: "Bedeckt, Basis um 1'100 m MSL",
     text: 'Platz offen, LOW TRAFFIC, Piste DRY. Wind aus Südwest mit 4 kt.', fgzo_hinweis: '' } }));
   assert.ok(n(html).includes("<div class=\"ai-headline\"><span class=\"brf-dot\" style=\"background:#f59e0b\"></span><span>Bedeckt, Basis um 3'600 ft MSL</span></div>"), html);
-  assert.ok(html.includes('<div class="ai-status" style="border-left-color:#10b981"><div class="ai-st-row"><span class="brf-dot" style="background:#10b981"></span>' +
-    '<span>Platz offen, LOW TRAFFIC, Piste DRY <span class="ai-muted">(FGZO-Stand 21.11.2026, 07:40)</span></span></div>'), html);
+  // Platzzeile öffnet die Statusseite der FGZO in neuem Tab (Wunsch 08.12. abends); Text und Farbe wie bisher
+  assert.ok(html.includes('<div class="ai-status" style="border-left-color:#10b981">' + PLATZ_A + '<span class="brf-dot" style="background:#10b981"></span>' +
+    '<span>Platz offen, LOW TRAFFIC, Piste DRY <span class="ai-muted">(FGZO-Stand 21.11.2026, 07:40)</span>' + PFEIL('↗') + '</span></a>'), html);
+  assert.equal(count(html, 'href="' + FGZO_URL + '"'), 1);
   assert.ok(html.includes('<span>Lage für Lokalflüge: mässig</span>') && !html.includes('ai-sperre'));
   assert.ok(text(html).includes(' Wind aus Südwest mit 4 kt.') && !text(html).includes('Piste DRY. Wind'), 'Platzzeile im Text nicht doppelt');
   // DABS-Ampelzeile (Wunsch 08.12.) als letzte Zeile im Statuskasten; ohne Speicher gilt der Stand des Briefings
   // (geschützte Leerzeichen im Zusatz, darum über n() verglichen)
-  assert.ok(n(html).includes('<span>Lage für Lokalflüge: mässig</span></div><div class="ai-st-row"><span class="brf-dot" style="background:#10b981"></span>' +
-    '<span>DABS: keine Einträge – keine Einschränkung durch das DABS <span class="ai-muted">· Stand Briefing</span></span></div></div>'), html);
+  assert.ok(n(html).includes('<span>Lage für Lokalflüge: mässig</span></div>' + n(DABS_A) + '<span class="brf-dot" style="background:#10b981"></span>' +
+    '<span>DABS: keine Einträge – keine Einschränkung durch das DABS <span class="ai-muted">· Stand Briefing</span>' + n(PFEIL('↓')) + '</span></a></div>'), html);
+  assert.equal(count(html, ' id="ai-ziel-dabs"'), 1);
+  // «Lage für Lokalflüge» bleibt ohne Link
+  assert.ok(html.includes('<div class="ai-st-row"><span class="brf-dot" style="background:#f59e0b"></span><span>Lage für Lokalflüge: mässig</span></div>'), html);
   assert.equal(count(html, '<span>DABS: '), 1);
+});
+
+test('«schwierig» (Wunsch 08.12. abends): Zeile und Kopfknopf (aria-label, title); Schlüssel «schlecht», Rot und «Sicht: schlecht» bleiben', () => {
+  const e = env();
+  assert.deepEqual(e.AI_LAGE.schlecht, { label: 'schwierig', color: '#ef4444' });
+  assert.equal(e.AI_MAPS.sicht.schlecht, 'schlecht');
+  const d = record({ platz: PLATZ_OFFEN, briefing: { lage: 'schlecht', headline: 'Regen', text: 'Regen.', fgzo_hinweis: '' },
+    himmel: Object.assign({}, record().himmel, { sicht: 'schlecht', sicht_km: 3 }) });
+  const html = env().modal(d);
+  assert.ok(html.includes('<span>Lage für Lokalflüge: schwierig</span>'), html);
+  assert.ok(text(html).includes('Sicht schlecht'), text(html));
+  assert.ok(!/Lage[^<]*schlecht/.test(html), html);
+  const b = env().button(d);
+  assert.equal(b.getAttribute('aria-label'), 'Briefing, Lage schwierig, Stand 08:07');
+  assert.equal(b.title, b.getAttribute('aria-label'));
+  // die übrigen Stufen unverändert
+  assert.equal(env().button(record({ platz: PLATZ_OFFEN, briefing: { lage: 'gut', headline: 'x', text: 'x', fgzo_hinweis: '' } })).getAttribute('aria-label'), 'Briefing, Lage gut, Stand 08:07');
+  assert.equal(env().button(record({ platz: PLATZ_OFFEN })).getAttribute('aria-label'), 'Briefing, Lage mässig, Stand 08:07');
+});
+
+test('Platzzeile als Link: nur fester href aus FGZO_URL, neuer Tab mit noopener; Text aus dem Datensatz maskiert', () => {
+  assert.equal(FGZO_URL, 'https://fgzo.ch/status/');
+  const boese = { flaeche: 'offen', grund: null, text: 'Platz offen" href="javascript:alert(1)" x="<b> (FGZO-Stand 21.11.2026, 07:40)' };
+  const html = env().modal(record({ platz: boese, briefing: { lage: 'gut', headline: 'H', text: 'T', fgzo_hinweis: '' } }));
+  const hrefs = [...html.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(hrefs.includes(FGZO_URL) && hrefs.every((h) => h === FGZO_URL || h === '#ai-ziel-dabs' || /^https:\/\//.test(h)), hrefs.join(' | '));
+  assert.ok(!/href="javascript/.test(html) && html.includes('&quot; href=&quot;javascript:alert(1)&quot; x=&quot;&lt;b&gt;'), html);
+  assert.equal(count(html, ' target="_blank" rel="noopener">'), 1);
+  assert.equal(count(html, PLATZ_A), 1);
+  const ids = [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['ai-ziel-dabs']);
 });
 
 test('Noch kein Briefing, aber Platz laut FGZO gesperrt: derselbe rote Kasten', () => {
