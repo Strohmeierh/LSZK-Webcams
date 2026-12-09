@@ -9,6 +9,9 @@
 // ai_status.json vom 08.12.2026, Stationsdatei PFA mit Kopf und 24 echten Zeilen; übrige Quellen aus tests/fixtures/paket1/),
 // nie data/*.json oder metar-lszk.json aus dem Repo.
 // Die Tests setzen keine «Jetzt»-Zeile voraus.
+// Nachtrag 09.12.2026 (Plan «Zeile Tag»): Zeile «Tag» mit Flächen und Textfeldern statt Strichen (Zeiten wie die Sonnenzeile,
+// «Betriebsschluss …» in der Nacht danach), «jetzt» als Zeile über «Tag» und als Strich in jeder Spur; die Legende nennt weiter
+// immer Sonnenuntergang und Schluss (Entscheid Hubert 09.12.2026).
 // Aufruf im Repo-Root: node --test
 'use strict';
 const test = require('node:test');
@@ -184,27 +187,42 @@ function seite(o) {
 }
 
 /* ── Zerlegen des Zeitstrahls (wie im Kerntest) ── */
+// Strich «jetzt» (seit 09.12.2026): letztes Kind jeder Spur, nur in der Ansicht nächste 6 h
+const NOW_RE = '<div class="p2-now" style="left:([0-9.]+)%"></div>';
 const BAND = new RegExp('(?:<button type="button" class="p2-l"(?: data-p2-ziel="([a-z]+)")?>(.*?)</button>|<div class="p2-l">(.*?)</div>)' +
   '<div class="p2-spur"(?: data-p2-ziel="([a-z]+)")?>((?:<div class="p2-balken(?: p2-th)?" style="left:[0-9.]+%;width:[0-9.]+%"></div>)*)' +
-  '(?:<span class="p2-hin">([^<]*)</span>)?</div>', 'g');
+  '(?:<span class="p2-hin">([^<]*)</span>)?(?:' + NOW_RE + ')?</div>', 'g');
+// Zeile «Tag»: Zeile .p2-jz (leer oder «jetzt HH:MM»), dann Beschriftung und Spur p2-tag (role und aria-label nur mit
+// Sonnenzeiten) mit Flächen, Textfeldern und als letztem Kind dem Strich «jetzt»
+const FL_RE = /<div class="p2-fl p2-(hell|daemm|nfl)" style="left:([0-9.]+)%;width:([0-9.]+)%"><\/div>/g;
+const TX_RE = new RegExp('<div class="p2-tx p2-(t[tn])( p2-re)?" style="left:([0-9.]+)%;width:([0-9.]+)%"><span class="p2-ft p2-lang"><span>([^<]*)</span>' +
+  '</span><span class="p2-ft p2-kurz"><span>([^<]*)</span></span></div>', 'g');
+const TAG = new RegExp('<div class="p2-jz">(?:<span class="p2-jm" style="left:([0-9.]+)%">jetzt ([0-9]{2}:[0-9]{2})</span>)?</div>' +
+  '<div class="p2-l">Tag</div><div class="p2-spur p2-tag"(?: role="img" aria-label="([^"]*)")?>((?:' + FL_RE.source + ')*(?:' +
+  TX_RE.source + ')*(?:' + NOW_RE + ')?)</div>');
 function zerlege(html) {
   const k = /^<button type="button" class="p2-kopf" aria-expanded="(true|false)"><span>(.*?)<\/span><span class="p2-auf">(.*?)<\/span><\/button><div class="p2-raster( p2-alt)?">/.exec(html);
   assert.ok(k, 'Kopf: ' + html.slice(0, 300));
-  const r = { offen: k[1] === 'true', kopf: k[2], auf: k[3], alt: !!k[4], labels: [], zeilen: {}, tag: null, baender: [], weiter: null, leg: [] };
+  const r = { offen: k[1] === 'true', kopf: k[2], auf: k[3], alt: !!k[4], labels: [], zeilen: {}, tag: null, jetzt: null, aria: null, now: null,
+    flaechen: [], felder: [], baender: [], weiter: null, leg: [] };
   for (const m of html.matchAll(/<div class="p2-l">([^<]*)<\/div>((?:<div class="p2-z[^"]*"(?: style="color:#[0-9a-f]{6}")?>[^<]*<\/div>){6})/g)) {
     r.labels.push(m[1]);
     r.zeilen[m[1]] = [...m[2].matchAll(/<div class="p2-z([^"]*)"(?: style="color:(#[0-9a-f]{6})")?>([^<]*)<\/div>/g)]
       .map((c) => ({ cls: c[1].trim(), farbe: c[2] || null, text: c[3] }));
   }
-  const tag = /<div class="p2-l">Tag<\/div><div class="p2-spur">((?:<div class="p2-[a-z0-9 -]+" style="[^"]*"><\/div>)*)<\/div>/.exec(html);
+  assert.equal(html.split('<div class="p2-jz">').length - 1, 1, 'Zeile «jetzt» genau einmal');
+  const tag = TAG.exec(html);
   assert.ok(tag, 'Zeile «Tag» fehlt');
-  r.tag = tag[1];
+  Object.assign(r, { tag: tag[4], jetzt: tag[1] === undefined ? null : { l: tag[1], hm: tag[2] }, aria: tag[3] === undefined ? null : tag[3],
+    now: tag[14] === undefined ? null : tag[14],
+    flaechen: [...tag[4].matchAll(FL_RE)].map((m) => ({ art: m[1], l: m[2], w: m[3] })),
+    felder: [...tag[4].matchAll(TX_RE)].map((m) => ({ cls: m[1], re: !!m[2], l: m[3], w: m[4], lang: m[5], kurz: m[6] })) });
   for (const m of html.slice(tag.index + tag[0].length).matchAll(BAND)) {
     const label = m[2] !== undefined ? m[2] : m[3];
     r.baender.push({ titel: label.replace(/<[^>]*>/g, ''), label, ziel: m[1] || null, spurZiel: m[4] || null,
       balken: [...m[5].matchAll(/<div class="p2-balken( p2-th)?" style="left:([0-9.]+)%;width:([0-9.]+)%"><\/div>/g)]
         .map((b) => ({ th: !!b[1], l: b[2], w: b[3] })),
-      hin: m[6] === undefined ? null : m[6] });
+      hin: m[6] === undefined ? null : m[6], now: m[7] === undefined ? null : m[7] });
   }
   const w = [...html.matchAll(/<button type="button" class="p2-weiter" data-p2-ab="([^"]*)">([^<]*)<\/button>/g)];
   assert.equal(w.length, 1, 'genau ein Umschalter der Ansicht');
@@ -222,6 +240,8 @@ const band = (s, titel) => strahl(s).baender.find((b) => b.titel === titel);
 const texte = (z, l) => z.zeilen[l].map((c) => c.text);
 function achse(now) { const t0 = Math.floor((now + 1800000) / 3600000) * 3600000; return { a: t0 - 1800000, b: t0 + 19800000 }; }
 const lage = (t, now) => { const A = achse(now); return ((t - A.a) / (A.b - A.a) * 100).toFixed(1); };
+// Breite zwischen zwei auf 0,1 % gerundeten Kanten (wie die Flächen und Textfelder der Zeile «Tag»)
+const breite = (von, bis) => ((Math.round(bis * 10) - Math.round(von * 10)) / 10).toFixed(1);
 const lt = (hh, mm) => Date.UTC(2026, 11, 8, +hh - 1, +mm);      // Ortszeit am 08.12.2026 (MEZ) in ms
 const linien = (vl) => [...vl.matchAll(/<polyline class="(p2-vl-[wbs])" points="([^"]*)"\/>/g)].map((m) => [m[1], m[2].split(' ').length]);
 const zuletzt = (vl) => { const m = /<div class="p2-vl-text">(zuletzt [^<]*)<\/div>/.exec(vl); return m ? m[1] : null; };
@@ -322,13 +342,18 @@ test('Rauchtest: ein Open-Meteo-Abruf mit 23 Feldern; Zeitstrahl mit den Werten 
     assert.deepEqual(texte(z, 'Tief %'), h('cloud_cover_low').map((v) => String(Math.round(v))));
     assert.deepEqual(texte(z, 'Regen %'), h('precipitation_probability').map((v) => String(Math.round(v))));
     assert.deepEqual(texte(z, 'Regen mm'), ['–', '–', '–', '–', '–', '–']);
-    // Tag: Striche bei Sonnenuntergang und Betriebsschluss wie die Sonnenzeile
+    // Tag (seit 09.12.2026 Flächen und Textfelder): Grenzen bei Sonnenuntergang und Betriebsschluss wie die Sonnenzeile; das
+    // Feld des Sonnenuntergangs vom Strich «jetzt» bis zur Grenze, «Betriebsschluss 16:39» in der Nacht danach
     const sonne = /Untergang (\d\d):(\d\d) \(Lokal\) · Betriebsschluss (\d\d):(\d\d)/.exec(s.el('sunrise-bar').textContent);
     assert.ok(sonne, s.el('sunrise-bar').textContent);
     assert.deepEqual([sonne[3], sonne[4]], ['16', '39'], 'Betriebsschluss laut FGZO');
-    assert.ok(z.tag.includes('<div class="p2-strich" style="left:' + lage(lt(sonne[1], sonne[2]), NOW) + '%"></div>'), z.tag);
-    assert.ok(z.tag.includes('<div class="p2-strich p2-ende" style="left:' + lage(lt(sonne[3], sonne[4]), NOW) + '%"></div>'), z.tag);
-    assert.ok(z.tag.includes('<div class="p2-strich p2-now" style="left:2.8%"></div>'));
+    const pu = lage(lt(sonne[1], sonne[2]), NOW), pe = lage(lt(sonne[3], sonne[4]), NOW), hu = sonne[1] + ':' + sonne[2];
+    assert.ok(+pu < +pe, 'Sonnenuntergang vor dem Betriebsschluss: ' + hu);
+    assert.deepEqual(z.flaechen, [{ art: 'hell', l: '0.0', w: pu }, { art: 'daemm', l: pu, w: breite(pu, pe) }, { art: 'nfl', l: pe, w: breite(pe, 100) }]);
+    assert.deepEqual(z.felder, [{ cls: 'tt', re: true, l: '2.8', w: breite(2.8, pu), lang: 'Sonnenuntergang ' + hu, kurz: 'SU ' + hu },
+      { cls: 'tn', re: false, l: pe, w: breite(pe, 100), lang: 'Betriebsschluss 16:39', kurz: 'bis 16:39' }]);
+    assert.deepEqual([z.jetzt, z.now, z.aria], [{ l: '2.8', hm: '14:40' }, '2.8', 'Tag, Sonnenuntergang ' + hu + ', Betriebsschluss 16:39']);
+    assert.deepEqual(z.baender.map((b) => b.now), ['2.8', '2.8'], 'Strich «jetzt» in jeder Bandspur');
     // Bänder: Thermik (aus briefing.thermik) und DABS in dieser Reihenfolge, kein ED-R 132, nie Rot
     assert.equal(s.t.briefing().thermik, null, 'Thermik gerechnet: bedeckt (Bewölkung ab 97 %), keine nutzbare Stunde');
     assert.deepEqual(z.baender.map((b) => [b.titel, b.ziel]), [['Thermik', 'wx'], ['DABS', 'dabs']]);
@@ -386,9 +411,14 @@ test('Start aus dem Speicher: Zeitstrahl sofort mit der gespeicherten Prognose (
   assert.deepEqual(texte(z, '850 hPa'), ['287/6', '291/6', '312/4', '284/2', '203/2', '235/5']);
   assert.deepEqual(texte(z, '700 hPa'), ['353/20', '351/18', '350/18', '342/17', '335/14', '336/13']);
   assert.deepEqual(texte(z, 'Piste'), ['–', '–', '–', '12', '–', '–'], 'nur 18 Uhr mit Wind, aus 120° auf Piste 12');
+  // ohne Platzstatus kein Betriebsschluss: nur das Feld des Sonnenuntergangs, kein Text für das Ende; die Legende nennt den
+  // Sonnenuntergang trotzdem (Entscheid Hubert 09.12.2026: immer)
+  assert.deepEqual(z.felder.map((f) => [f.cls, f.lang.replace(/\d\d:\d\d$/, 'HH:MM')]), [['tt', 'Sonnenuntergang HH:MM']], 'ohne Platzstatus nur der Sonnenuntergang');
+  assert.ok(!z.tag.includes('p2-tn') && /^Tag, Sonnenuntergang \d\d:\d\d$/.test(z.aria), 'kein Text für das Ende: ' + z.aria);
   assert.equal(z.leg.length, 2);
-  assert.ok(/^Sonnenuntergang \d\d:\d\d$/.test(z.leg[0]), 'ohne Platzstatus nur der Sonnenuntergang: ' + z.leg[0]);
-  assert.ok(!z.tag.includes('p2-ende'), 'kein dicker Strich');
+  const sonne = s.el('sunrise-bar').textContent, u = /Untergang (\d\d:\d\d) \(Lokal\)/.exec(sonne);
+  assert.ok(u && !sonne.includes('Betriebsschluss'), sonne);
+  assert.equal(z.leg[0], 'Sonnenuntergang ' + u[1], 'ohne Platzstatus nur der Sonnenuntergang, wie die Sonnenzeile');
   assert.equal(z.leg[1], LEG_TH, 'kurze Legende mit Link (Thermik-Band da, darum mit blauem Balken), seit 09.12.2026 ohne Höhen');
   assert.ok(!/\d/.test(z.leg[1]), 'keine Zahl in der Legende, also auch keine Höhe in ft oder m');
   assert.ok(!/\d\.\d{3}/.test(z.leg.join(' ') + texte(z, '0 °C ft').join(' ')), 'kein Tausenderpunkt auf der LSZK-Seite');
@@ -471,35 +501,42 @@ test('Zeitstrahl schreibt nur bei geändertem Text: neue Minute ein Schreibvorga
 });
 
 /* ════════ Tag: Betriebsschluss laut FGZO ════════ */
-test('Tag mit und ohne Betriebsschluss laut FGZO: dicker Strich und Abdunkeln ab dem Schluss, sonst ab Sonnenuntergang + 30 min ohne Strich; ' +
-  'Legende und Nachtspalten wie die Sonnenzeile', async () => {
+test('Tag mit und ohne Betriebsschluss laut FGZO (seit 09.12.2026 Flächen und Textfelder): Nacht ab dem Schluss mit dem Feld ' +
+  '«Betriebsschluss …», sonst Dämmerung bis Sonnenuntergang + 30 min ohne Text für das Ende; Schluss vor dem Sonnenuntergang ohne Text ' +
+  'für diesen; die Legende nennt immer Sonnenuntergang und Schluss wie die Sonnenzeile; aria-label und Nachtspalten wie die Sonnenzeile', async () => {
   const s = seite({ store: mkStore({ 'lszk-p2-offen': '1' }) });
   await tick();
   const sonne = () => s.el('sunrise-bar').textContent;
-  const u = /Untergang (\d\d):(\d\d) \(Lokal\)/.exec(sonne()), tUnter = lt(u[1], u[2]);
-  const A = achse(NOW), breite = (t) => ((A.b - t) / (A.b - A.a) * 100).toFixed(1);
+  const u = /Untergang (\d\d):(\d\d) \(Lokal\)/.exec(sonne()), tUnter = lt(u[1], u[2]), hu = u[1] + ':' + u[2], pu = lage(tUnter, NOW);
+  const SU = { cls: 'tt', re: true, l: '2.8', w: breite(2.8, pu), lang: 'Sonnenuntergang ' + hu, kurz: 'SU ' + hu };
+  const SCHLUSS = (l, w, hm) => ({ cls: 'tn', re: false, l, w, lang: 'Betriebsschluss ' + hm, kurz: 'bis ' + hm });
   const nacht = (z) => z.zeilen.Zeit.map((c) => c.cls.split(' ').includes('p2-nacht'));
   const mit = (platz) => { s.t.briefing().platz = platz; s.t.renderBriefing(); s.t.renderSun(); return strahl(s); };
   const ohne = (z, wo) => {
-    const ab = tUnter + 30 * MIN;
+    const ab = tUnter + 30 * MIN, pa = lage(ab, NOW);
     assert.ok(!sonne().includes('Betriebsschluss'), wo + ': Sonnenzeile ohne Schluss: ' + sonne());
-    assert.equal(z.tag, '<div class="p2-dunkel" style="left:' + lage(ab, NOW) + '%;width:' + breite(ab) + '%"></div>' +
-      '<div class="p2-strich" style="left:' + lage(tUnter, NOW) + '%"></div><div class="p2-strich p2-now" style="left:2.8%"></div>', wo);
-    assert.equal(z.leg[0], 'Sonnenuntergang ' + u[1] + ':' + u[2], wo);
+    assert.deepEqual(z.flaechen, [{ art: 'hell', l: '0.0', w: pu }, { art: 'daemm', l: pu, w: breite(pu, pa) }, { art: 'nfl', l: pa, w: breite(pa, 100) }], wo);
+    assert.deepEqual([z.felder, z.now, z.aria], [[SU], '2.8', 'Tag, Sonnenuntergang ' + hu], wo + ': kein Text für das Ende');
+    assert.deepEqual(z.leg.slice(0, -1), ['Sonnenuntergang ' + hu], wo + ': die Legende nennt den Sonnenuntergang, ohne Schluss');
     assert.deepEqual(nacht(z), [15, 16, 17, 18, 19, 20].map((hh) => lt(hh, 0) >= ab), wo + ': Nacht ab Sonnenuntergang + 30 min');
   };
-  // Fixture: Betriebsschluss 16:39, heute 13:31 UTC abgerufen
+  // Fixture: Betriebsschluss 16:39, heute 13:31 UTC abgerufen; Dämmerung vom Sonnenuntergang bis zum Schluss, der Text des
+  // Schlusses in der Nacht danach
   let z = strahl(s);
   assert.ok(sonne().includes(' · Betriebsschluss 16:39'), sonne());
-  assert.equal(z.tag, '<div class="p2-dunkel" style="left:35.8%;width:64.2%"></div><div class="p2-strich" style="left:' + lage(tUnter, NOW) + '%"></div>' +
-    '<div class="p2-strich p2-ende" style="left:35.8%"></div><div class="p2-strich p2-now" style="left:2.8%"></div>');
-  assert.equal(z.leg[0], 'Sonnenuntergang ' + u[1] + ':' + u[2] + ' · Betriebsschluss 16:39');
+  assert.ok(+pu < 35.8, 'Sonnenuntergang vor dem Schluss: ' + hu);
+  assert.deepEqual(z.flaechen, [{ art: 'hell', l: '0.0', w: pu }, { art: 'daemm', l: pu, w: breite(pu, 35.8) }, { art: 'nfl', l: '35.8', w: '64.2' }]);
+  assert.deepEqual([z.felder, z.now], [[SU, SCHLUSS('35.8', '64.2', '16:39')], '2.8']);
+  assert.deepEqual([z.aria, z.leg.slice(0, -1)], ['Tag, Sonnenuntergang ' + hu + ', Betriebsschluss 16:39',
+    ['Sonnenuntergang ' + hu + ' · Betriebsschluss 16:39']], 'beide im Band und in der Legende');
   assert.deepEqual(nacht(z), [false, false, true, true, true, true]);
-  // anderer Schluss: Strich und Abdunkeln folgen
+  // Schluss 16:00 vor dem Sonnenuntergang: Tag bis 16:00, dann Nacht mit «Betriebsschluss 16:00»; keine Dämmerung, kein Text für
+  // den Sonnenuntergang im Band; die Legende nennt beide in der Reihenfolge der Sonnenzeile
   z = mit(Object.assign(clone(FGZO), { closing: '16:00' }));
   assert.ok(sonne().includes(' · Betriebsschluss 16:00'), sonne());
-  assert.ok(z.tag.startsWith('<div class="p2-dunkel" style="left:25.0%;width:75.0%"></div>') && z.tag.includes('<div class="p2-strich p2-ende" style="left:25.0%"></div>'), z.tag);
-  assert.equal(z.leg[0], 'Sonnenuntergang ' + u[1] + ':' + u[2] + ' · Betriebsschluss 16:00');
+  assert.deepEqual(z.flaechen, [{ art: 'hell', l: '0.0', w: '25.0' }, { art: 'nfl', l: '25.0', w: '75.0' }]);
+  assert.deepEqual([z.felder, z.now], [[SCHLUSS('25.0', '75.0', '16:00')], '2.8']);
+  assert.deepEqual([z.aria, z.leg.slice(0, -1)], ['Tag, Betriebsschluss 16:00, Sonnenuntergang ' + hu, ['Sonnenuntergang ' + hu + ' · Betriebsschluss 16:00']]);
   assert.deepEqual(nacht(z), [false, true, true, true, true, true]);
   // kein gültiger Schluss: geschlossen, Abruf von gestern, ohne closing, unlesbar, ohne Platzstatus
   ohne(mit(Object.assign(clone(FGZO), { status: 'CLOSED' })), 'CLOSED');
@@ -509,7 +546,7 @@ test('Tag mit und ohne Betriebsschluss laut FGZO: dicker Strich und Abdunkeln ab
   ohne(mit(null), 'ohne Platzstatus');
   // wieder mit Schluss
   z = mit(clone(FGZO));
-  assert.ok(z.tag.includes('p2-ende'));
+  assert.deepEqual(z.felder, [SU, SCHLUSS('35.8', '64.2', '16:39')]);
 });
 
 /* ════════ Bänder ════════ */
@@ -564,8 +601,8 @@ test('DABS-Band gleich aiDabsAmpel: Marke wie im KI-Fenster, Balken über «jetz
   s.t.ai().dabs = clone(V_DABS.nachFlugtag); s.clock.now = Date.parse('2026-12-08T13:00:00Z'); s.t.renderBriefing();
   assert.deepEqual([band(s, 'DABS').balken, band(s, 'DABS').hin], [[{ th: false, l: '75.0', w: '16.7' }], null], '18:00–19:00 Ortszeit');
   assert.ok(band(s, 'DABS').label.startsWith('<span class="brf-dot" style="background:' + s.t.AI_GREY + '"></span>'), 'beendet · wieder ab 18:00');
-  const dunkel = /<div class="p2-dunkel" style="left:([0-9.]+)%;width:([0-9.]+)%"><\/div>/.exec(strahl(s).tag);
-  assert.ok(dunkel && +dunkel[1] < 75 && +dunkel[1] + +dunkel[2] > 91.6, 'Balken im dunklen Teil: ' + strahl(s).tag);
+  const dunkel = /<div class="p2-fl p2-nfl" style="left:([0-9.]+)%;width:([0-9.]+)%"><\/div>/.exec(strahl(s).tag);
+  assert.ok(dunkel && +dunkel[1] < 75 && +dunkel[1] + +dunkel[2] > 91.6, 'Balken im dunklen Teil (Nacht): ' + strahl(s).tag);
 });
 
 test('DABS-Hinweise: Speicher leer, nur Briefing, Auszug von gestern, unlesbar; solange beides lädt kein Band', async () => {
@@ -661,6 +698,29 @@ test('Tipp: Kopf und Zeile «Tag» klappen auf und zu (gemerkt), DABS öffnet da
   assert.deepEqual(s.errors, []);
 });
 
+test('Tipp auf die Zeile «jetzt» (09.12.2026): klappt auf und zu wie die Zeile «Tag» (gemerkt); der Strich in einer Bandspur ' +
+  'springt wie die Spur', async () => {
+  const s = seite();
+  await tick();
+  const box = s.zeit(), klick = (target) => box.listeners.click[0]({ target });
+  const el = (cls, attrs, parentNode) => ({ nodeType: 1, tagName: 'DIV', className: cls,
+    getAttribute: (n) => (n === 'class' ? cls : (attrs[n] === undefined ? null : attrs[n])), parentNode });
+  let z = strahl(s);
+  assert.deepEqual([z.offen, z.jetzt], [false, { l: '2.8', hm: '14:40' }]);
+  const jz = el('p2-jz', {}, box);
+  klick({ nodeType: 3, parentNode: el('p2-jm', {}, jz) });        // Text «jetzt 14:40»
+  z = strahl(s);
+  assert.deepEqual([z.offen, s.store.m.get('lszk-p2-offen')], [true, '1'], 'auf');
+  klick(jz);                                                      // leere Stelle der Zeile
+  assert.deepEqual([strahl(s).offen, s.store.m.has('lszk-p2-offen')], [false, false], 'zu');
+  klick(el('p2-now', {}, el('p2-spur p2-tag', { role: 'img' }, box)));  // Strich in der Zeile «Tag»
+  assert.equal(strahl(s).offen, true, 'Strich in «Tag»: klappt wie die Zeile');
+  klick(el('p2-now', {}, el('p2-spur', { 'data-p2-ziel': 'dabs' }, box)));
+  assert.ok(s.el('ai-modal').classList.contains('open'), 'Strich in der DABS-Spur: KI-Fenster wie die Spur');
+  assert.equal(strahl(s).offen, true, 'Bänder klappen nicht');
+  assert.deepEqual(s.errors, []);
+});
+
 /* ════════ Link in der Legende und Ansicht «6 bis 12 h» (09.12.2026) ════════ */
 // Attrappen für ev.target: Element mit Tag und Attributen, Textknoten darin
 const knoten = (tagName, attrs, parentNode) => ({ nodeType: 1, tagName, getAttribute: (n) => (n in attrs ? attrs[n] : null), parentNode });
@@ -705,6 +765,7 @@ test('Umschalter «6 bis 12 h ▸» und «◂ nächste 6 h»: zeichnet neu, klap
   assert.deepEqual([z.kopf, texte(z, 'Zeit'), z.weiter, z.offen], ['<b>Prognose in 6 bis 12 h</b> · Open-Meteo, abgerufen 14:40',
     ['21', '22', '23', '00', '01', '02'], { ab: '0', text: '◂ nächste 6 h' }, false]);
   assert.ok(!z.zeilen.Zeit[0].cls.includes('p2-jetzt') && !z.tag.includes('p2-now'), 'kein «jetzt» in der Ansicht 6 bis 12 h');
+  assert.deepEqual([z.jetzt, z.baender.filter((b) => b.now !== null)], [null, []], 'Zeile «jetzt» leer, kein Strich in den Bändern');
   assert.equal(box.schreib, schreib + 1, 'einmal neu gezeichnet');
   assert.deepEqual([...store.m.entries()], gespeichert, 'nichts gespeichert');
   klick(knopf('6'));
