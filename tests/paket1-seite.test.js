@@ -968,6 +968,11 @@ function windChip(bar) {
 const PFA_ZEIT = Date.parse('2026-12-08T13:30:00Z');
 const BOE = { dot: GELB, text: 'Böen 16 kt' };                // Messwerte des Netzes: Böe 30 km/h, gelb ab 15 kt
 const ALLE = '(Messwerte, Prognose, Briefing, DABS, Kameras, Platzstatus, METAR)';
+// Die Karte «Trend nächste 12 h» entfiel am 09.12.2026. Die Prognose beobachten die Tests seither am Kopf des Zeitstrahls
+// (#p2-zeit, Zeit des Abrufs) und an den Chips der Ampel aus demselben 12-h-Fenster (CAPE bzw. Gewitter, Regenwahrscheinlichkeit).
+const zsKopf = (s) => { const m = /^<button type="button" class="p2-kopf" aria-expanded="(?:true|false)"><span>(.*?)<\/span>/.exec(s.els['p2-zeit'] ? s.els['p2-zeit'].innerHTML : ''); return m ? m[1] : null; };
+const omChips = (s) => [...s.bar().matchAll(/<span class="brf-chip"><span[^>]*><\/span>((?:CAPE |Gewitter!|Regen \d)[^<]*)<\/span>/g)].map((m) => m[1]);
+const OM_CHIPS = ['CAPE 20', 'Regen 10 %'];                     // aus omAntwort(): CAPE 20, Regenwahrscheinlichkeit 10 %
 
 test('Rauchtest: Start ohne Speicher, alles geladen: Schnittstelle, Böen-Chip statt «Jetzt»-Zeile, keine Verbindungszeile, ein Open-Meteo-Abruf, Speicher gefüllt', async () => {
   const rej = [], onRej = (e) => rej.push(e);
@@ -994,8 +999,9 @@ test('Rauchtest: Start ohne Speicher, alles geladen: Schnittstelle, Böen-Chip s
     assert.equal(om.length, 1, om.join('\n'));
     assert.ok(om[0].includes('&forecast_days=2&wind_speed_unit=kn&timezone=Europe%2FZurich') && !om[0].includes('forecast_hours'), om[0]);
     assert.deepEqual(/hourly=([^&]+)/.exec(om[0])[1].split(',').sort(), OM_FELDER.slice().sort());
-    assert.ok(s.els['om-content'].innerHTML.includes('<td>14:00</td>') && !s.els['om-content'].innerHTML.includes('<td>13:00</td>'), 'Trend ab der laufenden Stunde');
-    assert.ok(!s.els['om-content'].innerHTML.includes('Stand'), 'frisch ohne «Stand»');
+    // Fenster der Ampel: eigene Tests «Ampel aus den 12 h des Zeitstrahls» und «Minutentakt»; frisch: «abgerufen», kein «Stand»
+    assert.deepEqual([zsKopf(s), omChips(s)], ['<b>Prognose nächste 6 h</b> · Open-Meteo, abgerufen 14:40', OM_CHIPS]);
+    assert.ok(!s.els['thermik-content'].innerHTML.includes('Stand'), 'frisch ohne «Stand»');
     assert.equal(s.els['thermik-card'].style.display, '');
     // Speicher: je Quelle ein Eintrag, Messwerte gekürzt
     for (const k of ['cam', 'ai', 'dabs', 'fgzo', 'pfa', 'smn', 'speck', 'metar', 'foehn', 'fc']) assert.ok(s.store.m.has('lszk-p1-' + k), k);
@@ -1018,8 +1024,9 @@ test('Start aus dem Speicher vor dem ersten Abruf; Fehlabruf behält den Stand m
   assert.deepEqual([b.window.LSZK_WX.src, b.window.LSZK_WX.time, b.window.LSZK_WX.ageMin, b.window.LSZK_WX.stale], ['pfa', PFA_ZEIT, 15, false]);
   assert.deepEqual(windChip(b.bar()), BOE);
   assert.equal(netzZeile(b.bar()), 'Gespeicherter Stand 14:40 – wird aktualisiert …');
-  assert.ok(b.els['om-content'].innerHTML.includes('Open-Meteo</a> · Stand 14:40</div>'), 'Prognose aus dem Speicher mit Stand');
-  assert.ok(b.els['thermik-content'].innerHTML.includes('Vorhersage: Open-Meteo · Stand 14:40'));
+  assert.deepEqual([zsKopf(b), omChips(b)], ['<b>Prognose nächste 6 h</b> · Open-Meteo, abgerufen 14:40', OM_CHIPS],
+    'Prognose aus dem Speicher: Zeitstrahl mit der Zeit des Abrufs, Chips der Ampel');
+  assert.ok(b.els['thermik-content'].innerHTML.includes('Vorhersage: Open-Meteo · Stand 14:40'), 'Thermikkarte aus dem Speicher mit Stand');
   assert.ok(b.bar().includes('Platz '), 'Platzstatus aus dem Speicher');
   // Neustart, Netz weg: Werte bleiben, Verbindungszeile nennt alle Gruppen
   const c = smoke({ store: a.store, now: NOW + 5 * MIN, netz: () => null });
@@ -1029,7 +1036,8 @@ test('Start aus dem Speicher vor dem ersten Abruf; Fehlabruf behält den Stand m
   assert.deepEqual(windChip(c.bar()), BOE);
   assert.equal(netzZeile(c.bar()), '⚠ Keine Verbindung – Stand 14:40 ' + ALLE);
   assert.ok(c.wx().includes('MeteoSchweiz Pfäffikon&nbsp;ZH:</a>'));
-  assert.equal(c.els['om-card'].style.display, '', 'Prognose bleibt');
+  assert.deepEqual([zsKopf(c), omChips(c), c.els['thermik-card'].style.display], ['<b>Prognose nächste 6 h</b> · Open-Meteo, abgerufen 14:40',
+    OM_CHIPS, ''], 'Prognose bleibt');
   // laufende Seite: ein Fehlabruf lässt die Anzeige stehen
   let aus = false;
   const d = smoke({ netz: (u) => (aus ? null : netzOk(u)) });
@@ -1156,12 +1164,12 @@ async function laufnummern(main) {
   await s.t.loadOpenMeteo();
   await tick(20);
   assert.deepEqual([s.t.ai().data, s.t.ai().dabs], [AI_REPO, DABS_REPO]);
-  const om = s.els['om-content'].innerHTML;
-  assert.ok(om.includes('<td>14:00</td>'));
+  const om = s.els['p2-zeit'].innerHTML;                       // Zeitstrahl mit dem Wind der neueren Antwort (5 kt; die ältere hat 30 kt)
+  assert.ok(om.includes('<b>Prognose nächste 6 h</b> · Open-Meteo, abgerufen ') && om.includes('>200/5</div>') && !om.includes('>200/30<'));
   frei.ai(); frei.dabs(); frei.fc();
   await tick(20);
   assert.deepEqual([s.t.ai().data, s.t.ai().dabs], [AI_REPO, DABS_REPO], 'ältere Antworten ohne Wirkung');
-  assert.equal(s.els['om-content'].innerHTML, om, 'Prognose bleibt beim neueren Stand');
+  assert.equal(s.els['p2-zeit'].innerHTML, om, 'Prognose bleibt beim neueren Stand');
   assert.deepEqual([JSON.parse(s.store.m.get('lszk-p1-ai')).d, JSON.parse(s.store.m.get('lszk-p1-fc')).d.hourly.wind_speed_10m[0]], [AI_REPO, 5]);
 }
 test('Laufnummern Briefing, DABS und Prognose: eine ältere Antwort, die zuletzt kommt, ändert weder Anzeige noch Speicher', () => laufnummern());
@@ -1179,10 +1187,11 @@ async function prognoseWeg(main) {
   await tick(20);
   chips = chipsVon(s.bar());
   assert.ok(!chips.some((c) => /^(CAPE|Gewitter|Regen|Thermik)/.test(c)), 'Prognose weg: ihre Chips auch: ' + chips.join(' | '));
-  assert.deepEqual([s.els['om-card'].style.display, s.els['thermik-card'].style.display], ['none', 'none']);
+  assert.deepEqual([zsKopf(s), s.els['thermik-card'].style.display], ['<b>Prognose: keine aktuellen Daten</b>', 'none']);
   assert.ok(chips.some((c) => c.startsWith('Platz')), 'die übrigen Chips bleiben');
 }
-test('Prognose fällt ohne Speicher weg: Karten und ihre Chips (CAPE, Regen, Thermik) verschwinden, die übrigen bleiben', () => prognoseWeg());
+test('Prognose fällt ohne Speicher weg: Thermikkarte und die Chips der Prognose (CAPE, Regen, Thermik) verschwinden, der Zeitstrahl ' +
+  'sagt «keine aktuellen Daten», die übrigen Chips bleiben', () => prognoseWeg());
 
 function zeitlimits(main) {
   const s = smoke({ main, netz: () => 'haengt' });
@@ -1284,12 +1293,78 @@ async function prognoseSperre(main) {
   await s.t.loadOpenMeteo();
   await tick(20);
   assert.equal(om(), 2, 'nach 60 s ein neuer Versuch (nicht erst nach 15 min)');
-  assert.ok(s.els['om-content'].innerHTML.includes('<td>14:00</td>'));
+  assert.deepEqual([omChips(s), zsKopf(s).startsWith('<b>Prognose nächste 6 h</b> · Open-Meteo, abgerufen ')], [OM_CHIPS, true], 'Prognose da');
   s.clock.now += 14 * MIN;
   s.t.loadOpenMeteo();
   assert.equal(om(), 2, 'nach Erfolg 15 min Ruhe');
 }
 test('Prognose: nach einem Fehlschlag frühestens nach 60 s ein neuer Versuch, nach Erfolg 15 min Ruhe', () => prognoseSperre());
+
+// Ampel aus den 12 Stunden des Zeitstrahls (seit 09.12.2026, omAmpel): 12 Stempel ab der ersten Spalte der Ansicht «nächste 6 h»,
+// vor Minute 30 ab der laufenden Stunde, ab Minute 30 ab der nächsten; gesucht über den Versatz der Antwort (p2Key). Um 14:20
+// zählen 14:00 bis 01:00, um 14:40 15:00 bis 02:00, die Stunde knapp davor und knapp danach nie. In jedem Fall trägt ein
+// einziger Stempel das Maximum (bis 09.12.2026 prüfte der Test die beiden Ränder nicht einzeln, Befund S3 der Prüfung).
+function omMit(f) {
+  const d = omAntwort();
+  f(d.hourly, (hhmm, tag) => d.hourly.time.indexOf('2026-12-' + (tag || '08') + 'T' + hhmm));
+  return d;
+}
+const VOR_30 = NOW - 20 * MIN;                                   // 14:20 (NOW ist 14:40)
+// [jetzt, Uhrzeit, erster Stempel, letzter Stempel, knapp davor, knapp danach]
+const FENSTER = [[VOR_30, '14:20', ['14:00'], ['01:00', '09'], ['13:00'], ['02:00', '09']],
+  [NOW, '14:40', ['15:00'], ['02:00', '09'], ['14:00'], ['03:00', '09']]];
+const spitze = (wo, cape, regen) => (h, i) => { h.cape[i(...wo)] = cape; h.precipitation_probability[i(...wo)] = regen; };
+const gewitter = (wo, code) => (h, i) => { h.weather_code[i(...wo)] = code; };
+// Antwort vom Samstag 24.10.2026 (MESZ, Versatz 7200, Stempel ab 24.10. 00:00), Werte wie omAntwort
+function omOktober(f) {
+  const d = omAntwort();
+  d.utc_offset_seconds = 7200;
+  d.hourly.time = d.hourly.time.map((t, k) => new Date(Date.UTC(2026, 9, 24, k)).toISOString().slice(0, 16));
+  f(d.hourly, (stempel) => d.hourly.time.indexOf(stempel));
+  return d;
+}
+async function ampelFenster(main) {
+  const mit = async (now, d) => {
+    const s = smoke({ main, now, netz: (u) => (u.startsWith('https://api.open-meteo.com/') ? d : netzOk(u)) });
+    await tick(20);
+    return omChips(s);
+  };
+  for (const [now, uhr, erster, letzter, davor, danach] of FENSTER) {
+    assert.deepEqual(await mit(now, omMit(spitze(erster, 900, 70))), ['CAPE 900', 'Regen 70 %'], uhr + ': allein der erste Stempel ' + erster[0]);
+    assert.deepEqual(await mit(now, omMit(spitze(letzter, 800, 60))), ['CAPE 800', 'Regen 60 %'], uhr + ': allein der letzte Stempel ' + letzter[0]);
+    assert.deepEqual(await mit(now, omMit(gewitter(erster, 95))), ['Gewitter!', 'Regen 10 %'], uhr + ': Gewitter allein am ersten Stempel');
+    assert.deepEqual(await mit(now, omMit(gewitter(letzter, 99))), ['Gewitter!', 'Regen 10 %'], uhr + ': Gewitter allein am letzten Stempel');
+    for (const aussen of [davor, danach]) {                      // je eine Spitze knapp ausserhalb, vorne und hinten
+      assert.deepEqual(await mit(now, omMit(spitze(aussen, 2000, 90))), OM_CHIPS, uhr + ': ' + aussen[0] + ' zählt nicht');
+      assert.deepEqual(await mit(now, omMit(gewitter(aussen, 96))), OM_CHIPS, uhr + ': Gewitter um ' + aussen[0] + ' zählt nicht');
+    }
+  }
+  // Umstellungsnacht 25.10.2026, 02:40 MESZ (00:40 UTC), Antwort vom Samstag (Versatz 7200): die erste Spalte (01:00 UTC,
+  // 02:00 MEZ) hat in der Antwort den Stempel «03:00»; die «02:00» der Antwort (00:00 UTC) liegt davor und zählt nicht
+  const NACHT = Date.UTC(2026, 9, 25, 0, 40);
+  const okt = (stempel) => (h, i) => { h.cape[i(stempel)] = 900; h.precipitation_probability[i(stempel)] = 70; };
+  assert.deepEqual(await mit(NACHT, omOktober(okt('2026-10-25T03:00'))), ['CAPE 900', 'Regen 70 %'], 'Umstellung: «03:00» der Antwort zählt');
+  assert.deepEqual(await mit(NACHT, omOktober(okt('2026-10-25T02:00'))), OM_CHIPS, 'Umstellung: «02:00» der Antwort zählt nicht');
+}
+test('Ampel aus den 12 h des Zeitstrahls: um 14:20 14:00 bis 01:00, um 14:40 15:00 bis 02:00; je allein der erste und der letzte ' +
+  'Stempel zählt, die Stunde knapp davor und danach nicht (CAPE, Regen, Gewitter); Umstellungsnacht über den Versatz der Antwort',
+  () => ampelFenster());
+// Minutentakt: das Fenster rückt ab Minute 30 ohne neuen Abruf mit dem Zeitstrahl weiter (omAmpel im Minutentakt)
+async function ampelTakt(main) {
+  const d = omMit(spitze(['14:00'], 900, 70));
+  const s = smoke({ main, now: VOR_30, netz: (u) => (u.startsWith('https://api.open-meteo.com/') ? d : netzOk(u)) });
+  await tick(20);
+  const takt = s.intervals.find((x) => x.ms === 60000), n = s.fetched.length;
+  assert.deepEqual(omChips(s), ['CAPE 900', 'Regen 70 %'], '14:20: 14:00 zählt');
+  s.clock.now = VOR_30 + 9 * MIN;
+  takt.f();
+  assert.deepEqual(omChips(s), ['CAPE 900', 'Regen 70 %'], '14:29: 14:00 zählt noch');
+  s.clock.now = VOR_30 + 10 * MIN;
+  takt.f();
+  assert.deepEqual(omChips(s), OM_CHIPS, '14:30: Fenster ab 15:00');
+  assert.equal(s.fetched.length, n, 'ohne neuen Abruf');
+}
+test('Minutentakt: das 12-h-Fenster der Ampel rückt ab Minute 30 ohne neuen Abruf mit dem Zeitstrahl weiter', () => ampelTakt());
 
 async function zehnMinTakt(main) {
   const s = smoke({ main });
@@ -1399,6 +1474,16 @@ test('Mutationsproben Hauptskript: Speicher, Fehlabruf, Laufnummern, Chips, Zeit
     ['ohne Laufnummer Prognose', mainMutiert('        if (seq !== omSeq) return;\n', ''), laufnummern],
     ['Prognose weg: Chips bleiben', mainMutiert('delete briefing.capeMax; delete briefing.hasTs; delete briefing.rainProb;', ''), prognoseWeg],
     ['Prognose weg: Thermik-Chip bleibt', mainMutiert('        delete briefing.thermik;\n', ''), prognoseWeg],
+    ['Ampel: 13 h statt 12 h', mainMutiert('p2Key(d, p2Achse(now, 0).t0), 12)', 'p2Key(d, p2Achse(now, 0).t0), 13)'), ampelFenster],
+    ['Ampel: ab der Stunde davor', mainMutiert('p2Achse(now, 0).t0), 12)', 'p2Achse(now, 0).t0 - 3600000), 12)'), ampelFenster],
+    ['Ampel: ganze Antwort statt 12 h', mainMutiert('if (om) omAmpelWerte(om);', 'if (om) omAmpelWerte(d);'), ampelFenster],
+    // Nachbesserung 09.12.2026 (Befunde S1 bis S3 der Prüfung): Anfang des Fensters, Versatz der Antwort, Minutentakt
+    ['Ampel: ab der nächsten Stunde mit 11 Stempeln', mainMutiert('p2Achse(now, 0).t0), 12)', 'p2Achse(now, 0).t0 + 3600000), 11)'), ampelFenster],
+    ['Ampel: erste Stunde übersprungen', mainMutiert('for (var j = 0; j < h.time.length; j++) {', 'for (var j = 1; j < h.time.length; j++) {'), ampelFenster],
+    ['Ampel: Gewitter nicht in der ersten Stunde', mainMutiert('if (wc !== null && wc >= 95) hasTs = true;', 'if (wc !== null && wc >= 95 && j > 0) hasTs = true;'), ampelFenster],
+    ['Ampel: ab der laufenden Stunde (bis 09.12.2026)', mainMutiert('p2Key(d, p2Achse(now, 0).t0)', 'p1Stunde(now)'), ampelFenster],
+    ['Ampel: Ortszeit statt Versatz der Antwort', mainMutiert('p2Key(d, p2Achse(now, 0).t0)', 'p1Stunde(p2Achse(now, 0).t0)'), ampelFenster],
+    ['Ampel: Minutentakt ohne neues Fenster', mainMutiert('      omAmpel(Date.now());\n', ''), ampelTakt],
     ['MeteoSchweiz mit 15 s', mainMutiert('p1Text(PFA_URL, WX_TIMEOUT_MS)', 'p1Text(PFA_URL, P1.ms)'), zeitlimits],
     ['eigene Datei mit 1 h', mainMutiert("p1Json('data/fgzo_status.json?t=' + Date.now(), P1.ms)", "p1Json('data/fgzo_status.json?t=' + Date.now(), 3600000)"), zeitlimits],
     ['Föhn ohne Altersgrenze', mainMutiert('      if (now - obs > FOEHN_MAX_AGE_MIN * 60000) return none;\n', ''), foehnGrenze],

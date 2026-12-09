@@ -852,7 +852,9 @@ test('Version: perf.js, perf-ui.js und index.html stimmen überein', () => {
   assert.equal(Number(m2[1]), ui.VERSION);
   assert.ok(html.indexOf(m1[0]) < html.indexOf(m2[0]), 'erst Rechenkern, dann Anzeige');
   assert.equal(html.split('id="perf-card"').length - 1, 1);
-  assert.ok(html.indexOf('id="perf-card"') < html.indexOf('id="om-card"'), 'Karte vor #om-card');
+  // bis 09.12.2026 «vor #om-card»; die Karte mit den 12 h von Open-Meteo entfiel, an ihrer Stelle steht der Zeitstrahl im Wetter-Panel
+  const panel = html.indexOf('id="wx-panel"');
+  assert.ok(panel > 0 && html.indexOf('id="perf-card"') < panel && html.indexOf('id="p2-zeit"') > panel, 'Karte vor dem Wetter-Panel mit dem Zeitstrahl');
 });
 
 /* ── Browserteil boot() mit nachgebautem window/document ────── */
