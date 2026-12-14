@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2026-12-14T11:51:13+00:00",
-  "station_last_received_utc": "2026-12-14T11:50:44+00:00",
+  "fetched_at_utc": "2026-12-14T12:01:19+00:00",
+  "station_last_received_utc": "2026-12-14T12:00:47+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
-    "windDirection": 269,
+    "windDirection": 285,
     "forecastOverview": [
       {
         "date": "2026-12-14",
@@ -12,7 +12,7 @@
           "weatherDesc": "",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
           "temp": 6,
-          "chanceofrain": 0,
+          "chanceofrain": 7,
           "rainInInches": 0.0
         },
         "afternoon": {
@@ -20,7 +20,7 @@
           "weatherDesc": "Overcast",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
           "temp": 4,
-          "chanceofrain": 8,
+          "chanceofrain": 10,
           "rainInInches": 0.0
         },
         "evening": {
@@ -28,14 +28,14 @@
           "weatherDesc": "Overcast",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
           "temp": 4,
-          "chanceofrain": 8,
+          "chanceofrain": 10,
           "rainInInches": 0.0
         },
         "night": {
           "weatherCode": 14,
           "weatherDesc": "Overcast",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
-          "temp": 3,
+          "temp": 2,
           "chanceofrain": 0,
           "rainInInches": 0.0
         }
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "6",
     "temperature": "6",
     "hiTemp": "6",
-    "hiTempDate": 1797245473540,
+    "hiTempDate": 1797245479713,
     "loTemp": "-68",
-    "loTempDate": 1797210313540,
+    "loTempDate": 1797210319713,
     "wind": "0",
     "gust": "4",
-    "gustAt": 1797209773540,
+    "gustAt": 1797209779713,
     "humidity": "93",
     "rain": "0.0",
     "seasonalRain": "671.6",
-    "barometer": "1025.1",
+    "barometer": "1024.9",
     "barometerTrend": "Steady",
-    "lastReceived": 1797249044000,
+    "lastReceived": 1797249647000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1797249044000,
+    "lastReceived": 1797249647000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -147,9 +147,9 @@
         "sensorDataTypeId": 17,
         "sensorDataName": "Wind Direction",
         "displayName": "Wind Direction",
-        "reportedValue": 269,
-        "value": 269,
-        "convertedValue": "269",
+        "reportedValue": 285,
+        "value": 285,
+        "convertedValue": "285",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1025.1,
-        "value": 1025.1,
-        "convertedValue": "1025.1",
+        "reportedValue": 1024.9,
+        "value": 1024.9,
+        "convertedValue": "1024.9",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 29.0,
+          "DAY": 0.0,
           "YEAR": 671.6
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "29.0",
+          "DAY": "0.0",
           "YEAR": "671.6"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
