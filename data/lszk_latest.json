@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-15T06:51:19+00:00",
-  "station_last_received_utc": "2026-12-15T06:51:07+00:00",
+  "fetched_at_utc": "2026-12-15T07:01:21+00:00",
+  "station_last_received_utc": "2026-12-15T07:01:02+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -11,21 +11,21 @@
           "weatherCode": 8,
           "weatherDesc": "High Level Clouds",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/PartlyCloudyDay.png",
-          "temp": 5,
+          "temp": 6,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
         "afternoon": {
-          "weatherCode": 2,
-          "weatherDesc": "Mostly Sunny",
+          "weatherCode": 1,
+          "weatherDesc": "Sunny",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Sunny.png",
           "temp": 4,
           "chanceofrain": 0,
           "rainInInches": 0.0
         },
         "evening": {
-          "weatherCode": 2,
-          "weatherDesc": "Mostly Clear",
+          "weatherCode": 1,
+          "weatherDesc": "Clear",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Clear.png",
           "temp": 1,
           "chanceofrain": 0,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "6",
-    "hiTempDate": 1797289579362,
+    "hiTempDate": 1797289580992,
     "loTemp": "-68",
-    "loTempDate": 1797298039362,
+    "loTempDate": 1797298040992,
     "wind": "0",
     "gust": "0",
-    "gustAt": 1797555319362,
+    "gustAt": 1797555320992,
     "humidity": "0",
     "rain": "0.0",
-    "seasonalRain": "0.0",
-    "barometer": "0",
-    "barometerTrend": "",
-    "lastReceived": 1797317467000,
+    "seasonalRain": "671.6",
+    "barometer": "1028.9",
+    "barometerTrend": "Steady",
+    "lastReceived": 1797318062000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1797317467000,
+    "lastReceived": 1797318062000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": null,
-        "value": null,
-        "convertedValue": "--",
+        "reportedValue": 1028.9,
+        "value": 1028.9,
+        "convertedValue": "1028.9",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -238,9 +238,9 @@
         "sensorDataTypeId": null,
         "sensorDataName": "Bar Trend",
         "displayName": null,
-        "reportedValue": 255,
-        "value": 255,
-        "convertedValue": "--",
+        "reportedValue": 0,
+        "value": 0,
+        "convertedValue": "Steady",
         "depthLabel": null,
         "category": null,
         "assocSensorDataTypeId": null,
@@ -277,9 +277,9 @@
         "sensorDataTypeId": 20,
         "sensorDataName": "60 Min Rain Total",
         "displayName": "Rain",
-        "reportedValue": -0.2,
-        "value": -0.2,
-        "convertedValue": "-0.2",
+        "reportedValue": 0.0,
+        "value": 0.0,
+        "convertedValue": "0.0",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,14 +722,14 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 0.0,
+          "MONTH": 29.0,
           "DAY": 0.0,
-          "YEAR": 0.0
+          "YEAR": 671.6
         },
         "convertedValues": {
-          "MONTH": "0.0",
+          "MONTH": "29.0",
           "DAY": "0.0",
-          "YEAR": "0.0"
+          "YEAR": "671.6"
         },
         "assocSensorDataTypeId": null,
         "unitLabel": "mm"
