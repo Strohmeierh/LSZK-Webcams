@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2026-12-16T20:01:20+00:00",
-  "station_last_received_utc": "2026-12-16T20:01:16+00:00",
+  "fetched_at_utc": "2026-12-16T20:11:16+00:00",
+  "station_last_received_utc": "2026-12-16T20:10:18+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
-    "windDirection": 156,
+    "windDirection": 159,
     "forecastOverview": [
       {
         "date": "2026-12-16",
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "1",
     "temperature": "1",
     "hiTemp": "10",
-    "hiTempDate": 1797429860708,
+    "hiTempDate": 1797429856722,
     "loTemp": "-68",
-    "loTempDate": 1797385880708,
+    "loTempDate": 1797385876722,
     "wind": "0",
     "gust": "4",
-    "gustAt": 1797425660708,
-    "humidity": "96",
+    "gustAt": 1797425656722,
+    "humidity": "97",
     "rain": "0.2",
     "seasonalRain": "671.8",
     "barometer": "1021.9",
     "barometerTrend": "Falling Slowly",
-    "lastReceived": 1797451276000,
+    "lastReceived": 1797451818000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1797451276000,
+    "lastReceived": 1797451818000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -95,9 +95,9 @@
         "sensorDataTypeId": 14,
         "sensorDataName": "Hum",
         "displayName": "Hum",
-        "reportedValue": 96,
-        "value": 96,
-        "convertedValue": "96",
+        "reportedValue": 97,
+        "value": 97,
+        "convertedValue": "97",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -147,9 +147,9 @@
         "sensorDataTypeId": 17,
         "sensorDataName": "Wind Direction",
         "displayName": "Wind Direction",
-        "reportedValue": 156,
-        "value": 156,
-        "convertedValue": "156",
+        "reportedValue": 159,
+        "value": 159,
+        "convertedValue": "159",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -199,9 +199,9 @@
         "sensorDataTypeId": 56,
         "sensorDataName": "10 Min High Wind Speed",
         "displayName": "10 Min High Wind Speed",
-        "reportedValue": 2,
-        "value": 2,
-        "convertedValue": "2",
+        "reportedValue": 1,
+        "value": 1,
+        "convertedValue": "1",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -212,9 +212,9 @@
         "sensorDataTypeId": 10,
         "sensorDataName": "Dew Point",
         "displayName": "Dew Point",
-        "reportedValue": 0,
-        "value": 0,
-        "convertedValue": "0",
+        "reportedValue": 1,
+        "value": 1,
+        "convertedValue": "1",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.2,
           "MONTH": 29.2,
+          "DAY": 0.2,
           "YEAR": 671.8
         },
         "convertedValues": {
-          "DAY": "0.2",
           "MONTH": "29.2",
+          "DAY": "0.2",
           "YEAR": "671.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
