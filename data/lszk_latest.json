@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-18T06:21:10+00:00",
-  "station_last_received_utc": "2026-12-18T06:20:37+00:00",
+  "fetched_at_utc": "2026-12-18T06:31:17+00:00",
+  "station_last_received_utc": "2026-12-18T06:30:40+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "0",
-    "hiTempDate": 1797550630517,
+    "hiTempDate": 1797550636749,
     "loTemp": "-68",
-    "loTempDate": 1797558190517,
+    "loTempDate": 1797558196749,
     "wind": "0",
     "gust": "1",
-    "gustAt": 1797555430517,
+    "gustAt": 1797555436749,
     "humidity": "0",
     "rain": "0.0",
     "seasonalRain": "671.8",
-    "barometer": "1002.9",
+    "barometer": "1002.8",
     "barometerTrend": "Falling Rapidly",
-    "lastReceived": 1797574837000,
+    "lastReceived": 1797575440000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1797574837000,
+    "lastReceived": 1797575440000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1002.9,
-        "value": 1002.9,
-        "convertedValue": "1002.9",
+        "reportedValue": 1002.8,
+        "value": 1002.8,
+        "convertedValue": "1002.8",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -500,8 +500,8 @@
         "sensorDataTypeId": null,
         "sensorDataName": "Low Bar",
         "displayName": null,
-        "reportedValue": 1002.9,
-        "value": 1002.9,
+        "reportedValue": 1002.8,
+        "value": 1002.8,
         "convertedValue": null,
         "depthLabel": null,
         "category": null,
@@ -656,8 +656,8 @@
         "sensorDataTypeId": null,
         "sensorDataName": "Low Bar Time",
         "displayName": null,
-        "reportedValue": 720,
-        "value": 720,
+        "reportedValue": 727,
+        "value": 727,
         "convertedValue": null,
         "depthLabel": null,
         "category": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 29.2,
           "DAY": 0.0,
+          "MONTH": 29.2,
           "YEAR": 671.8
         },
         "convertedValues": {
-          "MONTH": "29.2",
           "DAY": "0.0",
+          "MONTH": "29.2",
           "YEAR": "671.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
