@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-19T06:51:17+00:00",
-  "station_last_received_utc": "2026-12-19T06:51:17+00:00",
+  "fetched_at_utc": "2026-12-19T07:01:35+00:00",
+  "station_last_received_utc": "2026-12-19T07:01:19+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -11,32 +11,32 @@
           "weatherCode": 14,
           "weatherDesc": "Overcast",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
-          "temp": 4,
+          "temp": 5,
           "chanceofrain": 10,
           "rainInInches": 0.0
         },
         "afternoon": {
-          "weatherCode": 31,
-          "weatherDesc": "Drizzle",
-          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
-          "temp": 3,
-          "chanceofrain": 21,
+          "weatherCode": 14,
+          "weatherDesc": "Overcast",
+          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
+          "temp": 4,
+          "chanceofrain": 3,
           "rainInInches": 0.0
         },
         "evening": {
-          "weatherCode": 31,
-          "weatherDesc": "Drizzle",
-          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
+          "weatherCode": 14,
+          "weatherDesc": "Overcast",
+          "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
           "temp": 2,
-          "chanceofrain": 25,
+          "chanceofrain": 10,
           "rainInInches": 0.0
         },
         "night": {
-          "weatherCode": 32,
-          "weatherDesc": "Sprinkles",
+          "weatherCode": 37,
+          "weatherDesc": "Light Rain",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
           "temp": 2,
-          "chanceofrain": 50,
+          "chanceofrain": 57,
           "rainInInches": 0.03
         }
       }
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "2",
-    "hiTempDate": 1797637457233,
+    "hiTempDate": 1797637475747,
     "loTemp": "-68",
-    "loTempDate": 1797644837233,
+    "loTempDate": 1797644855747,
     "wind": "0",
     "gust": "2",
-    "gustAt": 1797636137233,
+    "gustAt": 1797636155747,
     "humidity": "0",
     "rain": "0.0",
     "seasonalRain": "671.8",
-    "barometer": "998.1",
+    "barometer": "998.6",
     "barometerTrend": "Steady",
-    "lastReceived": 1797663077000,
+    "lastReceived": 1797663679000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1797663077000,
+    "lastReceived": 1797663679000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 998.1,
-        "value": 998.1,
-        "convertedValue": "998.1",
+        "reportedValue": 998.6,
+        "value": 998.6,
+        "convertedValue": "998.6",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "MONTH": 29.2,
           "DAY": 0.0,
+          "MONTH": 29.2,
           "YEAR": 671.8
         },
         "convertedValues": {
-          "MONTH": "29.2",
           "DAY": "0.0",
+          "MONTH": "29.2",
           "YEAR": "671.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "MONTH": 0.0,
           "DAY": 0.0,
+          "MONTH": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "MONTH": "0.0",
           "DAY": "0.0",
+          "MONTH": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
