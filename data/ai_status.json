@@ -1,21 +1,21 @@
 {
   "stats": {
     "month": "2026-12",
-    "cost_month_usd": 16.7623,
+    "cost_month_usd": 16.6289,
     "attempts_month": 64,
     "date": "2026-12-22",
-    "cost_today_usd": 0.4,
+    "cost_today_usd": 0.2666,
     "attempts_today": 1,
     "budget_month_usd": 80.0,
-    "reserved_usd": 0.4
+    "reserved_usd": 0.0
   },
   "schema_version": 1,
-  "ok": false,
+  "ok": true,
   "attempted_at_utc": "2026-12-22T07:44:24+00:00",
   "slot": "sunrise",
   "reserved_run": "51002957235.1",
-  "fail_streak": 1,
-  "error": "Versuch läuft oder wurde abgebrochen (kein Ergebnis gespeichert)",
+  "fail_streak": 0,
+  "error": null,
   "sun": {
     "rise": "08:09",
     "set": "16:36"
@@ -40,65 +40,65 @@
     "fehlend": [],
     "fehler": []
   },
-  "generated_at_utc": "2026-12-21T14:04:12+00:00",
+  "generated_at_utc": "2026-12-22T07:44:29+00:00",
   "model": "claude-opus-5-5",
   "served_by": "claude-opus-5-5",
   "effort": "medium",
-  "request_id": "req_011CiEzoGY9JCAbs5XGd4tXg",
+  "request_id": "req_011CiGPek14VEg491v4FfKue",
   "usage": {
-    "input_tokens": 37416,
-    "output_tokens": 4886,
+    "input_tokens": 37452,
+    "output_tokens": 5841,
     "cache_creation_input_tokens": 0,
     "cache_read_input_tokens": 0,
     "attempts": 1,
-    "cost_usd": 0.2474
+    "cost_usd": 0.2666
   },
   "briefing": {
-    "headline": "Bedeckt, Basis um 1'100 m MSL, Alpen in Wolken",
-    "fgzo_hinweis": "FGZO-Hinweis: Auf Piste 12 und 30 pro Pilot nur 1 Start und 1 Landung; Rollweg gesperrt, Backtrack auf der Piste ohne Überrollen von Wasserlachen; Wenden nur am Pistenende, nicht auf der Piste.",
-    "text": "Am Platz Wind aus Südwest mit 5 kt, Böen bis 8 kt, 6 °C bei Taupunkt 4 °C; in Kloten leichter Regen, am Platz trocken. Stark bewölkt bis bedeckt mit Basis um 1'100 m MSL (Bachtel in Wolken), Sicht 17 km (Hirzli). Föhn-Index -4 hPa, Nordlage mit Stau: Glarner Alpen und Hauptkamm in Wolken, Alpensüdseite sonnig. Prognose: bis in den Abend stark bewölkt, Regen möglich (Regenwahrscheinlichkeit der nächsten 3 h 40 %), Auflockerung erst ab etwa 22 Uhr, nach Mitternacht wolkenlos. DABS für Mo 21.12. (Version 3, herausgegeben 12:45 LT): ohne Gebietsnummer (W3286/26) 01:00–00:59 (+1) LT, FL130 bis FL150, Obergrenze Luftraum E über den Alpen FL150.",
+    "headline": "Klar mit Schleierwolken, Nebel bei Kloten",
+    "fgzo_hinweis": "FGZO-Hinweis: Rollweg gesperrt, Backtrack auf der Piste.",
+    "text": "Am Platz Wind aus Südwest mit 1 kt, Böen bis 2 kt, −1,6 °C bei Taupunkt −1,7 °C und Reif auf den Wiesen; Kloten meldet gefrierenden Nebel. Über dem Oberland nur hohe Schleierwolken um 6'800 m MSL, keine tiefen Wolken, Sicht 54 km (Tödi). Glarner Alpen und Graubünden frei, am Oberalp hängen Wolken an den Gipfeln der Gotthardgruppe. Prognose: zunehmend bedeckt durch mittelhohe Wolken, um 14–15 Uhr zeitweise tiefe Wolken, Regenwahrscheinlichkeit der nächsten 3 Stunden 0 %. DABS für Di 22.12. (Version 1, herausgegeben am Vortag, 21.12. 15:22 LT): LSD12 Sihltal 08:00–12:00 und 13:00–22:00 LT aktiv, GND bis 3'000 m MSL.",
     "lage": "maessig"
   },
   "himmel": {
-    "bedeckung_achtel": 7,
-    "wolkenbasis_m": 1100,
-    "basis_quelle": "kombiniert",
-    "sicht": "maessig",
-    "sicht_km": 17,
-    "nebel": "kein",
+    "bedeckung_achtel": 4,
+    "wolkenbasis_m": 6800,
+    "basis_quelle": "metar",
+    "sicht": "gut",
+    "sicht_km": 54,
+    "nebel": "bodennebel",
     "nebel_obergrenze_m": null,
-    "alpen": "verhangen",
+    "alpen": "teilweise",
     "schneegrenze_m": null,
-    "niederschlag": "in_der_ferne",
+    "niederschlag": "kein",
     "zusammenfassung": "",
     "regionen": [
       {
         "region": "platz",
-        "zustand": "Vorfeld nass mit Pfützen, Graspiste feucht."
+        "zustand": "Graspiste und Vorfeld bereift, kein Nebel am Platz."
       },
       {
         "region": "zuercher_oberland",
-        "zustand": "Bachtel in Wolken, Basis dort unter 1'150 m MSL."
+        "zustand": "Hügel nebelfrei, über dem Zürichsee flache Nebelfelder."
       },
       {
         "region": "voralpen",
-        "zustand": "Hirzli-Kette sichtbar, Kämme um 1'600–1'700 m MSL teils in Wolken; Speer, Mürtschenstock und Säntis verhüllt."
+        "zustand": "Speer, Mürtschenstock und Säntis frei, Toggenburg verschneit und nebelfrei."
       },
       {
         "region": "glarner_alpen",
-        "zustand": "Im Grosstal Wolken an den Flanken ab etwa 1'200 m MSL, Tödi verdeckt, Schneeflecken im Talboden; Schabell (2'015 m MSL) in Wolken."
+        "zustand": "Tödi, Vorab und Hausstock frei, im Grosstal Schneereste bis in den Talboden."
       },
       {
         "region": "zentralalpen",
-        "zustand": "Klausenpass und Gotthard in Wolken, am Oberalp einzelne Lücken, Gipfel meist verhüllt."
+        "zustand": "Klausen frei unter mittelhohen Wolken, am Oberalp Gipfel der Gotthardgruppe teils verhüllt."
       },
       {
         "region": "graubuenden",
-        "zustand": "Parpaner Rothorn und Jakobshorn in Wolken, Davos im Tal knapp sichtbar, frischer Schnee."
+        "zustand": "Kesch, Ela und Bernina frei, nur hohe Schleierwolken, Täler nebelfrei."
       },
       {
         "region": "alpensuedseite",
-        "zustand": "Leventina sonnig mit lockerer Quellbewölkung, Campo-Tencia-Gruppe frei."
+        "zustand": "Leventina unter geschlossener mittelhoher Bewölkung, Pizzo Forno und Campo Tencia frei."
       }
     ]
   },
@@ -107,10 +107,9 @@
       "titel": "Speck – Runway 30",
       "key": "https://wsrv.nl/?url=fgzo.ch/webcam/images/fgzo.jpg",
       "bildalter_min": 1,
-      "satz": "Stark bewölkt, Graspiste feucht, Sicht über den Westsektor gut, kein Niederschlag.",
+      "satz": "Graspiste bereift, kein Nebel, hohe Schleierwolken im Westen.",
       "tags": [
-        "bedeckt",
-        "nasse_piste"
+        "sonnig"
       ],
       "problem": "keins"
     },
@@ -118,22 +117,20 @@
       "titel": "Speck – Tankstelle",
       "key": "https://wsrv.nl/?url=fgzo.ch/webcam/images/fgzo2.jpg",
       "bildalter_min": 1,
-      "satz": "Bedeckt, Oberland-Hügel sichtbar mit Wolken knapp darüber, Vorfeld nass mit Pfützen, Windsack mässig gefüllt.",
+      "satz": "Windsack hängt schlaff, Wiesen bereift, Oberland-Hügel frei, Cirrus und Kondensstreifen.",
       "tags": [
-        "bedeckt",
-        "tiefe_wolken",
-        "nasse_piste"
+        "sonnig"
       ],
       "problem": "keins"
     },
     {
       "titel": "Bachtel",
       "key": "https://wsrv.nl/?url=bachtel.it-wms.com/panorama1_raw.jpg",
-      "bildalter_min": 29,
-      "satz": "Bachtelturm in Wolken, Basis unter etwa 1'150 m MSL.",
+      "bildalter_min": 9,
+      "satz": "Glarner Alpen bis Tödi frei, flache Nebelfelder über dem Zürichsee, hohe Wolken.",
       "tags": [
-        "in_wolke",
-        "tiefe_wolken"
+        "sonnig",
+        "dunst"
       ],
       "problem": "keins"
     },
@@ -141,22 +138,20 @@
       "titel": "Wangen-Lachen – Cam 1",
       "key": "cam1",
       "bildalter_min": 4,
-      "satz": "Bedeckt, Gipfel der Wand rechts und Speer in Wolken, Vorfeld nass.",
+      "satz": "Speer und Mürtschenstock frei, Linthebene nebelfrei, hohe Schleierwolken.",
       "tags": [
-        "bedeckt",
-        "tiefe_wolken",
-        "nasse_piste"
+        "sonnig"
       ],
       "problem": "keins"
     },
     {
       "titel": "Rapperswil",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/91/1614073791/current/original/1614073791.jpg",
-      "bildalter_min": 6,
-      "satz": "Hirzli-Kette sichtbar, Kamm um 1'600–1'700 m MSL teils in Wolken, Mürtschenstock verdeckt.",
+      "bildalter_min": 3,
+      "satz": "Mürtschenstock und Flumserberge frei, oben verschneit, See ruhig, kein Seenebel.",
       "tags": [
-        "bedeckt",
-        "tiefe_wolken"
+        "sonnig",
+        "schnee"
       ],
       "problem": "keins"
     },
@@ -164,9 +159,11 @@
       "titel": "Säntis",
       "key": "https://wsrv.nl/?url=saentis.roundshot.com/cams/156/medium",
       "bildalter_min": 2,
-      "satz": "Gipfel in Wolken, Basis unter 2'500 m MSL.",
+      "satz": "Glarner Alpen, Churfirsten und Rätikon frei, Toggenburg verschneit, leichter Dunst im Rheintal.",
       "tags": [
-        "in_wolke"
+        "sonnig",
+        "schnee",
+        "dunst"
       ],
       "problem": "keins"
     },
@@ -174,10 +171,8 @@
       "titel": "Richtung Tödi",
       "key": "https://wsrv.nl/?url=decoral.ch/Kameratoedi.jpg",
       "bildalter_min": 4,
-      "satz": "Wolken an den Flanken ab etwa 1'200 m MSL, Tödi verdeckt, Schneeflecken im Talboden.",
+      "satz": "Tödi frei, Talflanken oben verschneit, Schneereste im Talboden, hohe Wolken.",
       "tags": [
-        "bedeckt",
-        "tiefe_wolken",
         "schnee"
       ],
       "problem": "keins"
@@ -185,10 +180,10 @@
     {
       "titel": "Elm – Schabell",
       "key": "https://wsrv.nl/?url=sportbahnenelm.roundshot.com/cams/1721/medium",
-      "bildalter_min": 11,
-      "satz": "Station in Wolken, Basis unter 2'000 m MSL, Neuschnee auf der Piste.",
+      "bildalter_min": 6,
+      "satz": "Sardona, Vorab und Hausstock frei, alles verschneit, nur hohe Schleierwolken.",
       "tags": [
-        "in_wolke",
+        "sonnig",
         "schnee"
       ],
       "problem": "keins"
@@ -196,18 +191,18 @@
     {
       "titel": "Klausenpass",
       "key": "https://wsrv.nl/?url=webcam.hotel-klausenpass.ch/panorama.jpg",
-      "bildalter_min": 4,
-      "satz": "Kamera in Wolke, Basis unter 1'850 m MSL.",
+      "bildalter_min": 14,
+      "satz": "Gipfel frei unter mittelhoher Bewölkung, Schächental nebelfrei, tief verschneit.",
       "tags": [
-        "in_wolke"
+        "schnee"
       ],
       "problem": "keins"
     },
     {
       "titel": "Schneehüenerstock",
       "key": "https://wsrv.nl/?url=andermatt-sedrun-disentis.roundshot.com/cams/1768/medium",
-      "bildalter_min": 3,
-      "satz": "Gipfel weitgehend in Wolken, vereinzelt Lücken mit blauem Himmel, verschneit.",
+      "bildalter_min": 13,
+      "satz": "Wolken auf den Gipfeln der Gotthardgruppe, Surselva-Gipfel frei, verschneit.",
       "tags": [
         "tiefe_wolken",
         "schnee"
@@ -218,19 +213,17 @@
       "titel": "Gotthardpass",
       "key": "https://wsrv.nl/?url=webcam.afbn.ch/H_OSG_017,200_S_KAM_001_Sued.jpg",
       "bildalter_min": 4,
-      "satz": "Passhöhe in Wolken, keine Sicht, Basis unter 2'100 m MSL.",
-      "tags": [
-        "in_wolke"
-      ],
-      "problem": "keins"
+      "satz": "Keine Beobachtung möglich.",
+      "tags": [],
+      "problem": "fehlbild"
     },
     {
       "titel": "Parpaner Rothorn",
       "key": "https://wsrv.nl/?url=lenzerheide.roundshot.com/cams/52/medium",
-      "bildalter_min": 2,
-      "satz": "Gipfel in Wolken, nur Lenzerheide-Hänge schemenhaft erkennbar, viel Neuschnee.",
+      "bildalter_min": 3,
+      "satz": "Kesch, Ela und Bernina frei, Täler nebelfrei, hohe Schleierwolken.",
       "tags": [
-        "in_wolke",
+        "sonnig",
         "schnee"
       ],
       "problem": "keins"
@@ -238,10 +231,10 @@
     {
       "titel": "Jakobshorn",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/30/1678358730/current/original/1678358730.jpg",
-      "bildalter_min": 7,
-      "satz": "Gipfel knapp in Wolken, Davos im Tal sichtbar, viel Neuschnee.",
+      "bildalter_min": 8,
+      "satz": "Gipfel um Davos frei, Landwassertal nebelfrei, hohe Cirren.",
       "tags": [
-        "tiefe_wolken",
+        "sonnig",
         "schnee"
       ],
       "problem": "keins"
@@ -249,11 +242,10 @@
     {
       "titel": "Ambri Tarnolgio",
       "key": "https://wsrv.nl/?url=www.tarnolgio.ch/webcam00.jpg",
-      "bildalter_min": 4,
-      "satz": "Sonnig mit lockeren Quellwolken, Campo-Tencia-Gruppe frei, Schnee in der Höhe.",
+      "bildalter_min": 14,
+      "satz": "Geschlossene mittelhohe Bewölkung, Campo-Tencia-Gruppe frei, Leventina nebelfrei.",
       "tags": [
-        "sonnig",
-        "quellwolken",
+        "bedeckt",
         "schnee"
       ],
       "problem": "keins"
@@ -261,13 +253,13 @@
   ],
   "dabs": {
     "ok": true,
-    "datum": "2026-12-21",
-    "version": 3,
-    "stand_utc": "2026-12-21T11:45:00+00:00",
-    "abgerufen_utc": "2026-12-21T12:04:00+00:00",
+    "datum": "2026-12-22",
+    "version": 1,
+    "stand_utc": "2026-12-21T14:22:00+00:00",
+    "abgerufen_utc": "2026-12-22T04:03:51+00:00",
     "quelle": "https://www.skybriefing.com/o/dabs?today",
     "filter": "Fluggebiet LSZK–Säntis–Flüela–Julier–Gotthard–Mythen mit 15 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
-    "eintraege_total": 1,
+    "eintraege_total": 2,
     "leer": false,
     "treffer": [
       {
@@ -280,6 +272,17 @@
         "karte": false,
         "unsicher": false,
         "beendet": false
+      },
+      {
+        "gebiet": "LSD12",
+        "notam": "W0319/26",
+        "zeit": "08:00–12:00, 13:00–22:00 LT",
+        "unten": "GND",
+        "oben": "3000m / 9850ft",
+        "text": "D-AREA LSD12 SIHLTAL ACT.",
+        "karte": true,
+        "unsicher": false,
+        "beendet": false
       }
     ],
     "fehler": null,
@@ -287,26 +290,26 @@
     "aktuell": true,
     "abruf_fehler": null
   },
-  "slot_planned_utc": "2026-12-21T14:00:00+00:00",
+  "slot_planned_utc": "2026-12-22T07:39:45+00:00",
   "korrekturen": [],
   "thermik": null,
   "platz": {
     "flaeche": "eingeschraenkt",
     "grund": "offen mit Einschränkungen",
-    "text": "Platz offen mit Einschränkungen, LOW TRAFFIC, Betriebsschluss 16:42, Piste SLIPPERY WET (FGZO-Stand 21.12.2026, 08:54)"
+    "text": "Platz offen mit Einschränkungen, LOW TRAFFIC, Betriebsschluss 16:43, Piste DRY (FGZO-Stand 22.12.2026, 08:09)"
   },
   "open_meteo": {
     "prognose": {
       "ok": true,
-      "abgerufen_utc": "2026-12-21T13:40:00+00:00",
-      "alter_min": 24,
+      "abgerufen_utc": "2026-12-22T07:39:15+00:00",
+      "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     },
     "thermik": {
       "ok": true,
-      "abgerufen_utc": "2026-12-21T13:40:00+00:00",
-      "alter_min": 24,
+      "abgerufen_utc": "2026-12-22T07:39:15+00:00",
+      "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     }
