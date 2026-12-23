@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-23T06:51:17+00:00",
-  "station_last_received_utc": "2026-12-23T06:51:08+00:00",
+  "fetched_at_utc": "2026-12-23T07:01:22+00:00",
+  "station_last_received_utc": "2026-12-23T07:01:11+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -12,15 +12,15 @@
           "weatherDesc": "Sprinkles",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
           "temp": 3,
-          "chanceofrain": 36,
+          "chanceofrain": 39,
           "rainInInches": 0.0
         },
         "afternoon": {
-          "weatherCode": 31,
-          "weatherDesc": "Drizzle",
+          "weatherCode": 32,
+          "weatherDesc": "Sprinkles",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
           "temp": 3,
-          "chanceofrain": 25,
+          "chanceofrain": 24,
           "rainInInches": 0.0
         },
         "evening": {
@@ -35,7 +35,7 @@
           "weatherCode": 14,
           "weatherDesc": "Overcast",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/Cloudy.png",
-          "temp": 1,
+          "temp": 2,
           "chanceofrain": 0,
           "rainInInches": 0.0
         }
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "3",
-    "hiTempDate": 1797990017444,
+    "hiTempDate": 1797990021388,
     "loTemp": "-68",
-    "loTempDate": 1797990257444,
+    "loTempDate": 1797990261388,
     "wind": "0",
     "gust": "2",
-    "gustAt": 1797986237444,
+    "gustAt": 1797986241388,
     "humidity": "0",
     "rain": "0.6",
     "seasonalRain": "674.4",
-    "barometer": "1022.5",
+    "barometer": "1022.7",
     "barometerTrend": "Rising Rapidly",
-    "lastReceived": 1798008668000,
+    "lastReceived": 1798009271000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1798008668000,
+    "lastReceived": 1798009271000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1022.5,
-        "value": 1022.5,
-        "convertedValue": "1022.5",
+        "reportedValue": 1022.7,
+        "value": 1022.7,
+        "convertedValue": "1022.7",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -487,8 +487,8 @@
         "sensorDataTypeId": null,
         "sensorDataName": "High Bar",
         "displayName": null,
-        "reportedValue": 1022.5,
-        "value": 1022.5,
+        "reportedValue": 1022.7,
+        "value": 1022.7,
         "convertedValue": null,
         "depthLabel": null,
         "category": null,
@@ -643,8 +643,8 @@
         "sensorDataTypeId": null,
         "sensorDataName": "High Bar Time",
         "displayName": null,
-        "reportedValue": 749,
-        "value": 749,
+        "reportedValue": 801,
+        "value": 801,
         "convertedValue": null,
         "depthLabel": null,
         "category": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.6,
           "MONTH": 31.8,
+          "DAY": 0.6,
           "YEAR": 674.4
         },
         "convertedValues": {
-          "DAY": "0.6",
           "MONTH": "31.8",
+          "DAY": "0.6",
           "YEAR": "674.4"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
