@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-26T05:51:16+00:00",
-  "station_last_received_utc": "2026-12-26T05:50:16+00:00",
+  "fetched_at_utc": "2026-12-26T06:01:17+00:00",
+  "station_last_received_utc": "2026-12-26T06:00:18+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "6",
-    "hiTempDate": 1798239616387,
+    "hiTempDate": 1798239617037,
     "loTemp": "-68",
-    "loTempDate": 1798248376387,
+    "loTempDate": 1798248377037,
     "wind": "0",
     "gust": "0",
-    "gustAt": 1798505716387,
+    "gustAt": 1798505717037,
     "humidity": "0",
     "rain": "0.0",
     "seasonalRain": "677.8",
-    "barometer": "1030.2",
-    "barometerTrend": "Falling Slowly",
-    "lastReceived": 1798264216000,
+    "barometer": "1030.3",
+    "barometerTrend": "Steady",
+    "lastReceived": 1798264818000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1798264276000,
+    "lastReceived": 1798264818000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -238,9 +238,9 @@
         "sensorDataTypeId": null,
         "sensorDataName": "Bar Trend",
         "displayName": null,
-        "reportedValue": 236,
-        "value": 236,
-        "convertedValue": "Falling Slowly",
+        "reportedValue": 0,
+        "value": 0,
+        "convertedValue": "Steady",
         "depthLabel": null,
         "category": null,
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 35.2,
+          "DAY": 0.0,
           "YEAR": 677.8
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "35.2",
+          "DAY": "0.0",
           "YEAR": "677.8"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
