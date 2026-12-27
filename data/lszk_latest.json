@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2026-12-27T18:51:15+00:00",
-  "station_last_received_utc": "2026-12-27T18:51:02+00:00",
+  "fetched_at_utc": "2026-12-27T19:01:15+00:00",
+  "station_last_received_utc": "2026-12-27T19:01:04+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
-    "windDirection": 172,
+    "windDirection": 214,
     "forecastOverview": [
       {
         "date": "2026-12-27",
@@ -12,7 +12,7 @@
           "weatherDesc": "",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
           "temp": -16,
-          "chanceofrain": 52,
+          "chanceofrain": 39,
           "rainInInches": 0.0
         },
         "afternoon": {
@@ -20,16 +20,16 @@
           "weatherDesc": "",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
           "temp": -16,
-          "chanceofrain": 52,
+          "chanceofrain": 39,
           "rainInInches": 0.0
         },
         "evening": {
           "weatherCode": 32,
           "weatherDesc": "Sprinkles",
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
-          "temp": 3,
-          "chanceofrain": 35,
-          "rainInInches": 0.02
+          "temp": 4,
+          "chanceofrain": 25,
+          "rainInInches": 0.0
         },
         "night": {
           "weatherCode": 14,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "4",
     "temperature": "4",
     "hiTemp": "6",
-    "hiTempDate": 1798377015496,
+    "hiTempDate": 1798377015270,
     "loTemp": "-68",
-    "loTempDate": 1798336215496,
+    "loTempDate": 1798336215270,
     "wind": "0",
     "gust": "8",
-    "gustAt": 1798329135496,
+    "gustAt": 1798329135270,
     "humidity": "94",
     "rain": "0.2",
     "seasonalRain": "678.0",
     "barometer": "1023.2",
     "barometerTrend": "Steady",
-    "lastReceived": 1798397462000,
+    "lastReceived": 1798398064000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1798397462000,
+    "lastReceived": 1798398064000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -147,9 +147,9 @@
         "sensorDataTypeId": 17,
         "sensorDataName": "Wind Direction",
         "displayName": "Wind Direction",
-        "reportedValue": 172,
-        "value": 172,
-        "convertedValue": "172",
+        "reportedValue": 214,
+        "value": 214,
+        "convertedValue": "214",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.2,
           "MONTH": 35.4,
+          "DAY": 0.2,
           "YEAR": 678.0
         },
         "convertedValues": {
-          "DAY": "0.2",
           "MONTH": "35.4",
+          "DAY": "0.2",
           "YEAR": "678.0"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
