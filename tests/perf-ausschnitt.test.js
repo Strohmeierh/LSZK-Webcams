@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
 const ui = require(path.join(ROOT, 'perf', 'perf-ui.js'));
 const core = require(path.join(ROOT, 'perf', 'perf.js'));
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-const { afmGrids, withoutAfm, legend } = require('./helpers/afm.js');
+const { afmGrids, withoutAfm, legend, legendLanding } = require('./helpers/afm.js');
 const C172D = readJson('perf/aircraft/c172d.json');
 const C152 = readJson('perf/aircraft/c152.json');
 const P2008 = readJson('perf/aircraft/p2008.json');
@@ -51,12 +51,13 @@ test("Ausschnitt: Cessna 172 JT-A bei 1'630 ft und 15 °C – Start in m, Landun
   ]);
   const t = text(withoutAfm(calcOf(html)));
   assert.ok(t.includes("Tabelle 1'157 kg " + legend('m') + " interpoliert für 1'630 ft / 15,0 °C 288,1 m 451,03 m Gegenwind 7 kt"), t);
-  assert.ok(t.includes("maximales Landegewicht 1'157 kg " + legend('ft') + " interpoliert für 1'630 ft / 15,0 °C 610,75 ft 1'389,55 ft Gegenwind 7 kt"), t);
+  assert.ok(t.includes("maximales Landegewicht 1'157 kg " + legendLanding('ft') + " interpoliert für 1'630 ft / 15,0 °C 610,75 ft 1'389,55 ft Gegenwind 7 kt"), t);
   // Reihenfolge: Kopf der Phase, Legende, Ausschnitt, Wertzeile
   const c = calcOf(html);
   const i = ['Start <span', ui.TEXT.calcAfm, '<tr class="perf-steps-afm">', 'interpoliert für 1'].map((s) => c.indexOf(s));
   assert.ok(i[0] >= 0 && i[0] < i[1] && i[1] < i[2] && i[2] < i[3], i.join(' '));
   assert.equal(ui.TEXT.calcAfm, 'oben Rollstrecke, unten über 15&nbsp;m, blau die Eingabe oder der abgelesene Wert');
+  assert.equal(ui.TEXT.calcAfmLanding, 'oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe oder der abgelesene Wert');
   // Ausschnitt und Wertzeile kommen aus derselben Rechnung wie die Karte
   const res = core.compute(C172D, AF, { tempC: 15, qnhHpa: 1018, windDirTrue: 290, windKt: 8, runwayWet: false });
   const lk = res.runways.find((r) => r.id === '30').takeoff.lookup;
@@ -134,8 +135,8 @@ test('Ausschnitt: Daten – Zeilen Druckhöhe, Spalten Temperatur, in jeder Tabe
 
 // VERSION 13 (28.12.2026): Druckhöhe anklickbar (tests/perf-druckhoehe.test.js);
 // VERSION 12 (06.12.2026): strengere Prüfung der Anzeigetexte (tests/perf-maule.test.js); VERSION 11: Maule MX-7-235
-test('Version: Anzeige und Kern VERSION 13, ?v=13 in index.html', () => {
-  assert.deepEqual([ui.VERSION, core.VERSION], [13, 13]);
+test('Version: Anzeige und Kern VERSION 14, ?v=14 in index.html', () => {
+  assert.deepEqual([ui.VERSION, core.VERSION], [14, 14]);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.ok(html.includes('<script defer src="perf/perf.js?v=13"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=13"></script>'));
+  assert.ok(html.includes('<script defer src="perf/perf.js?v=14"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=14"></script>'));
 });

@@ -719,6 +719,9 @@ test("Gewichtszeile: Wert mit acht Nachkommastellen mit «≈» (P2010 1'111 kg,
   assert.ok(!t.includes('334,7946'), 'nicht als exakt');
 });
 
+// Spaltentitel im Block Landung (VERSION 14)
+const LAND_COLS = '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">gesamt ab<br>15&nbsp;m Höhe</th></tr>';
+
 test('Rechenweg (linear): Ausschnitte wie im AFM (Grenzen, Eingabe, Zellen), jede Interpolation aus den angezeigten Zahlen nachgerechnet', () => {
   let checked = 0, cells = 0;
   const val = (s) => Number(s.replace(/'/g, '').replace(',', '.').replace('−', '-').replace('≈', ''));
@@ -752,8 +755,8 @@ test('Rechenweg (linear): Ausschnitte wie im AFM (Grenzen, Eingabe, Zellen), jed
         const tableOf = (kg) => (phase === 'landing' ? ac.charts.landing.table : startTables(ac).find((x) => x.kg === (kg === null ? tableKgShown : kg)).table);
         // direkt nach dem Kopf der Phase die Legende, dann der erste Ausschnitt
         const unit = tableOf(null).outputs[0].unit;
-        assert.ok(tb.slice(tb.indexOf('</tr>') + 5).startsWith('<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + unit + ': ' +
-          ui.TEXT.calcAfm + '</td></tr><tr class="perf-steps-afm">'), label + ': Legende vor dem Ausschnitt');
+        assert.ok(tb.slice(tb.indexOf('</tr>') + 5).startsWith((phase === 'landing' ? LAND_COLS : '') + '<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + unit + ': ' +
+          (phase === 'landing' ? ui.TEXT.calcAfmLanding : ui.TEXT.calcAfm) + '</td></tr><tr class="perf-steps-afm">'), label + ': Legende vor dem Ausschnitt');
         const perTable = {};
         let inputsText = null;
         afmTables(tb).forEach((g) => {
@@ -974,7 +977,7 @@ test('Anzeige P2008: Auswahl, Kennzeichen, Kopf, Faktorzeile, Rechenweg ohne Gra
   // Zahlen wie von Hand (Test oben): 650 kg ohne Eingabe
   const r = rwy(run(P2008, wx(7.9, 1004.4, 230, 11.7, false)), '30');
   assert.ok(t.includes('Start ' + r.takeoff.m.groundRoll + ' m ' + r.takeoff.m.overObstacle + ' m 625 m'), t);
-  assert.ok(t.includes('Landung 283 m 632 m 520 m') && t.includes('Landung: Strecke über 15 m länger als die verfügbare Länge.'), t);
+  assert.ok(t.includes('Landung 283 m 632 m gesamt ab 15 m Höhe 520 m') && t.includes('Landung: Gesamtstrecke ab 15 m Höhe länger als die verfügbare Länge.'), t);
   // nass: das AFM nennt keinen Wert, Zahlen unverändert
   const wet = text(render(wxPfa({ rain1hMm: 0.6 }), { aircraft: P2008 }));
   assert.ok(wet.includes('Piste gilt als nass: MeteoSchweiz hat in der letzten Stunde 0,6 mm Regen gemessen. Das AFM nennt für nasses Gras keinen Wert; Start- und Landestrecke können deutlich länger sein.'), wet);
