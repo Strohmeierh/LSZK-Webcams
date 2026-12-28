@@ -1028,6 +1028,10 @@ test('Verlauf: VQHA80 ergänzt die jüngste Zeile; gleiche Zeit in beiden Dateie
   assert.deepEqual(linien(vl), [['p2-vl-b', 18], ['p2-vl-w', 18], ['p2-vl-s', 18]]);
   assert.equal(zuletzt(vl), 'zuletzt 14:30: Wind 5 kt, Böen 10 kt, Spread 0,7 K');
   assert.equal(Math.round(s.window.LSZK_WX.windKt), 5, 'Messwerte aus derselben Zeile');
+  // jüngste Zeile ohne Wind: time ist die Messzeit des älteren Winds, qnhTime die des QNH aus der jüngsten Zeile
+  s = seite({ netz: netzVon({ smn: null, pfa: pfaMit((c, k) => { if (c[1] === '08.12.2026 13:30') c[k('fu3010z0')] = ''; }) }) });
+  await tick();
+  assert.deepEqual([s.window.LSZK_WX.time, s.window.LSZK_WX.qnhTime], [Date.parse('2026-12-08T13:20:00Z'), Date.parse('2026-12-08T13:30:00Z')]);
   // Zellen der Stationsdatei: 13:20 ohne Wind, 12:00 Böe 999 km/h, 11:00 Temperatur «-»
   const pfa = pfaMit((c, k) => {
     if (c[1] === '08.12.2026 13:20') c[k('fu3010z0')] = '';

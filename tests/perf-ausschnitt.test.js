@@ -132,9 +132,10 @@ test('Ausschnitt: Daten – Zeilen Druckhöhe, Spalten Temperatur, in jeder Tabe
   assert.ok(n >= 14, n + ' Tabellen');
 });
 
+// VERSION 13 (28.12.2026): Druckhöhe anklickbar (tests/perf-druckhoehe.test.js);
 // VERSION 12 (06.12.2026): strengere Prüfung der Anzeigetexte (tests/perf-maule.test.js); VERSION 11: Maule MX-7-235
-test('Version: Anzeige und Kern VERSION 12, ?v=12 in index.html', () => {
-  assert.deepEqual([ui.VERSION, core.VERSION], [12, 12]);
+test('Version: Anzeige und Kern VERSION 13, ?v=13 in index.html', () => {
+  assert.deepEqual([ui.VERSION, core.VERSION], [13, 13]);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.ok(html.includes('<script defer src="perf/perf.js?v=12"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=12"></script>'));
+  assert.ok(html.includes('<script defer src="perf/perf.js?v=13"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=13"></script>'));
 });

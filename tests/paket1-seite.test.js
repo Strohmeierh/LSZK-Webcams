@@ -984,7 +984,7 @@ test('Rauchtest: Start ohne Speicher, alles geladen: Schnittstelle, Böen-Chip s
     assert.deepEqual(s.errors, []);
     assert.deepEqual(rej, []);
     const w = s.window.LSZK_WX;
-    assert.deepEqual([w.src, w.time, w.ageMin, w.stale, Math.round(w.windKt * 10) / 10, w.windDir, w.qnhHpa], ['pfa', PFA_ZEIT, 10, false, 10.8, 212, 1033.4]);
+    assert.deepEqual([w.src, w.time, w.ageMin, w.stale, Math.round(w.windKt * 10) / 10, w.windDir, w.qnhHpa, w.qnhTime], ['pfa', PFA_ZEIT, 10, false, 10.8, 212, 1033.4, PFA_ZEIT]);
     assert.equal(jetzt(s.bar()), null, 'keine «Jetzt»-Zeile mehr');
     assert.deepEqual(windChip(s.bar()), BOE, 'Böen-Chip mit Einheit');
     assert.equal(netzZeile(s.bar()), '', 'alles geglückt: keine Verbindungszeile');

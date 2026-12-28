@@ -25,6 +25,7 @@
    Kurzzeile dann nur nach der Rollstrecke.
    VERSION 12 (Nachbesserung nach der Prüfung vom 06.12.2026): Rechnung unverändert, nur strengere Prüfung der
    Anzeigetexte aus den Daten (validateTexts; bei mass.role «table» ist cardWarnDe Pflicht).
+   VERSION 13: Rechnung unverändert (Anzeige: Druckhöhe anklickbar, Fenster mit ihrem Rechenweg).
    VERSION gleich dem ?v= in index.html und in perf/perf-ui.js halten. */
 (function (root, factory) {
   var api = factory();
@@ -33,7 +34,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 12;
+  var VERSION = 13;
 
   var EPS = 1e-9;
   var FT_M = 0.3048;
