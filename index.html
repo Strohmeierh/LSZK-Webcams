@@ -334,7 +334,7 @@
     .da-herkunft { display: block; font-size: 0.72rem; line-height: 1.45; color: var(--text-muted); }
     .da-rech { font-size: 0.86rem; line-height: 1.5; margin-top: 3px; }
     .da-rech b { white-space: nowrap; }
-    #da-modal-content sup { font-size: 0.72em; line-height: 0; }
+    #da-modal-content sup, #pa-modal-content sup { font-size: 0.72em; line-height: 0; }
     .da-faust { font-size: 0.74rem; line-height: 1.5; color: var(--text-muted); margin-bottom: 6px; }   /* Faustformel: gedämpft, die Kachel zeigt den exakten Wert */
     .da-faust b { font-weight: 600; white-space: nowrap; }
 
@@ -1483,6 +1483,22 @@
         </div>
         <div class="brf-modal-actions">
           <button class="top-btn" id="da-modal-close2" type="button">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Druckhöhe: Rechenweg des Streckenrechners (Inhalt, Öffnen und Schliessen in perf/perf-ui.js, Wunsch 28.12.2026) -->
+  <div class="brf-modal" id="pa-modal" role="dialog" aria-modal="true" aria-label="Rechenweg Druckhöhe">
+    <div class="brf-modal-backdrop"></div>
+    <div class="brf-modal-card">
+      <h3>Rechenweg Druckhöhe
+        <button class="lightbox-close" id="pa-modal-close" type="button" aria-label="Schliessen">×</button>
+      </h3>
+      <div class="brf-modal-body">
+        <div id="pa-modal-content"></div>
+        <div class="brf-modal-actions">
+          <button class="top-btn" id="pa-modal-close2" type="button">Schliessen</button>
         </div>
       </div>
     </div>
@@ -3773,7 +3789,7 @@
     //   datei 'station' | 'vqha80' | null  MeteoSchweiz-Datei, aus der Messzeit und Wind stammen (Diagnose)
     //   zeit / alterMin                   Messzeit (PFA: Ende des Zehnminutenintervalls) und Alter beim Laden
     //   zeitAelteste / alterMaxMin        Messzeit und Alter des ältesten der Werte Wind, Temperatur, QNH (für window.LSZK_WX)
-    //   zeitTemp, zeitQnh                 Messzeit von Temperatur und QNH (für das Fenster zur Dichtehöhe, 28.12.2026)
+    //   zeitTemp, zeitQnh                 Messzeit von Temperatur und QNH (für das Fenster zur Dichtehöhe, 28.12.2026; zeitQnh auch für window.LSZK_WX)
     //   windKt, windDir, gustKt           10-min-Mittel, Richtung in Grad, Böenspitze (PFA: 1 s; Speck: 10 Min High)
     //   tempC, dewC, humPct, qnh, qfe     qnh in hPa (Speck: Stationsbarometer, 2–3 hPa unter dem QNH); qfe nur PFA
     //   qnhDelta3h, qnhTrend              Änderung in 3 h (nur PFA) und Klasse -2 … +2
@@ -3909,6 +3925,7 @@
     //   src 'pfa' | 'speck' | null · time = Messzeit in ms seit Epoche · windDir in Grad rechtweisend
     //   time, ageMin und stale gelten für den ÄLTESTEN der Werte Wind, Temperatur und QNH (bei MeteoSchweiz können
     //   sie aus verschiedenen Zeilen stammen). Der Niederschlag kann bis PFA_MAX_AGE_MIN Minuten älter sein.
+    //   qnhTime = Messzeit von qnhHpa in ms seit Epoche oder null, nur zur Anzeige (28.12.2026).
     //   Bei src 'speck' ist der Wind meist deutlich zu tief und qnhHpa kein amtliches QNH.
     function wxPublic(w) {
       var z = w.zeitAelteste || w.zeit;
@@ -3922,6 +3939,7 @@
         windKt: w.windKt, windDir: w.windDir, gustKt: w.gustKt,
         tempC: w.tempC, dewC: w.dewC, humPct: w.humPct,
         qnhHpa: w.qnh, qfeHpa: w.qfe,
+        qnhTime: (w.qnh !== null && w.zeitQnh && isFinite(w.zeitQnh.getTime())) ? w.zeitQnh.getTime() : null,
         rainMmH: w.rainMmH, rain1hMm: w.rain1h
       };
     }
@@ -5858,8 +5876,8 @@ load();
   </script>
 
   <!-- Start-/Landestreckenrechner (Kurzzeile #perf-box mit der Rollstrecke unter der Ampel, Karte #perf-card darin): erst Rechenkern, dann Anzeige. ?v= bei jeder Änderung an perf/*.js in beiden Zeilen erhöhen. -->
-  <script defer src="perf/perf.js?v=12"></script>
-  <script defer src="perf/perf-ui.js?v=12"></script>
+  <script defer src="perf/perf.js?v=13"></script>
+  <script defer src="perf/perf-ui.js?v=13"></script>
 
   <!-- GoatCounter: cookielose Aufruf-Statistik (strohmeierh.goatcounter.com) -->
   <!-- Pfad-Präfix: Unter lszk.strowa.ch wäre der Pfad nur "/" (wie bei EDSF). Mit Präfix zählt LSZK weiter als /LSZK-Webcams/ wie vor dem Domainwechsel (16.11.2026). -->
