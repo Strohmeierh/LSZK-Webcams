@@ -14,7 +14,7 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
 // prüft tests/perf-interpolation.test.js.
 const { alteAblesung } = require('./helpers/ablesung.js');
 // Tabellenausschnitte im Rechenweg (VERSION 8): Kurzformat und Text ohne Ausschnitte (tests/helpers/afm.js)
-const { afmGrids, withoutAfm, legend } = require('./helpers/afm.js');
+const { afmGrids, withoutAfm, legend, legendLanding } = require('./helpers/afm.js');
 const C172D = alteAblesung(readJson('perf/aircraft/c172d.json'));
 const P2010 = alteAblesung(readJson('perf/aircraft/p2010.json'));
 const C152 = alteAblesung(readJson('perf/aircraft/c152.json'));
@@ -261,7 +261,7 @@ test('Cessna trocken (K2): Auswahl, Kopf, Messwerte, nur Gegenwindpiste, Zustand
   assert.equal(block(html, '12'), null, 'Rückenwindpiste ohne Block');
   const b30 = text(block(html, '30'));
   assert.ok(b30.includes('Piste 30 · Gegenwind 7 kt'), b30);
-  assert.ok(b30.includes('Start 331 m 492 m 625 m') && b30.includes('Landung 265 m 489 m 520 m'), b30);
+  assert.ok(b30.includes('Start 331 m 492 m 625 m') && b30.includes('Landung 265 m 489 m gesamt ab 15 m Höhe 520 m'), b30);
   assert.ok(!html.includes('perf-skip') && !t.includes('nicht berechnet') && !t.includes('Rückenwind'), 'keine Zeile zur Rückenwindpiste');
   assert.ok(!html.includes('perf-factor'), 'keine Faktorzeile bei der Cessna');
   assert.ok(!html.includes('perf-warn'));
@@ -312,7 +312,7 @@ test('Tecnam (K8): Kopf, Zahlen, Faktorzeile, interpolierter Rechenweg, Pflichth
   assert.ok(html.includes('<div class="perf-ac-sub" id="perf-ac-sub"><span class="perf-nw">HB-KMD</span></div>'), html);
   assert.ok(t.includes("Maximales Abfluggewicht 1'160 kg (2'557 lb) · Klappen T/O beim Start und LAND bei der Landung, Geschwindigkeiten nach AFM · Lycoming IO-360-M1A, Verstellpropeller MTV-15-B/193-52"), t);
   const b30 = text(block(html, '30'));
-  assert.ok(b30.includes('Start 409 m 744 m 625 m') && b30.includes('Landung 423 m 897 m 520 m'), b30);
+  assert.ok(b30.includes('Start 409 m 744 m 625 m') && b30.includes('Landung 423 m 897 m gesamt ab 15 m Höhe 520 m'), b30);
   assert.ok(t.includes('Eingerechnet nach AFM: Faktor für Abweichungen im Betrieb – Start × 1,10 (NOTE, APV5-8), Landung × 1,67 (NOTE, APV5-17).'), t);
   // K8: über 15 m 744 m > 625 m, mit der Tabelle 1'060 kg 590 m (Sollrechnung tests/fixtures/gewicht_faelle.json): «möglich bis»
   // in der Karte, darunter im Rechenweg die Zeile je Starttabelle
@@ -326,8 +326,9 @@ test('Tecnam (K8): Kopf, Zahlen, Faktorzeile, interpolierter Rechenweg, Pflichth
   assert.ok(tw.includes("Start · AFM, Section 5, Ziffer 7, Seite APV5-8 · Tabelle 1'160 kg " + legend('m') + ' interpoliert für 15,0 °C 401,2 m 706 m ' +
     'Gegenwind 7 kt: −10 m je kt = −70 m 331,2 m 636 m Gras +10 % von 401,2 m = +40,12 m 371,32 m 676,12 m Faktor für Abweichungen im Betrieb × 1,10 408,46 m 743,74 m aufgerundet 409 m 744 m ' +
     "Über 15 m je Starttabelle: 1'160 kg 744 m · 1'060 kg 590 m · 960 kg 453 m Landung"), tw);
-  assert.ok(tw.includes("Landung · AFM, Section 5, Ziffer 11, Seite APV5-17 · maximales Landegewicht 1'160 kg " + legend('m') + ' interpoliert für 15,0 °C 255,2 m 539,2 m ' +
-    'Gegenwind 7 kt: −4 m je kt = −28 m 227,2 m 511,2 m Gras +10 % von 255,2 m = +25,52 m 252,72 m 536,72 m Faktor für Abweichungen im Betrieb × 1,67 422,05 m 896,33 m aufgerundet 423 m 897 m'), tw);
+  assert.ok(tw.includes("Landung · AFM, Section 5, Ziffer 11, Seite APV5-17 · maximales Landegewicht 1'160 kg " + legendLanding('m') + ' interpoliert für 15,0 °C 255,2 m 539,2 m ' +
+    'Gegenwind 7 kt: −4 m je kt = −28 m 227,2 m 511,2 m Gras +10 % von 255,2 m = +25,52 m 252,72 m 536,72 m Faktor für Abweichungen im Betrieb × 1,67 422,05 m 896,33 m aufgerundet 423 m 897 m ' +
+    'davon Flug ab 15 m Höhe bis zum Aufsetzen 474 m Die Rollstrecke ist in beiden Werten dieselbe. Laut AFM-Tabelle sind es 284 m Flug, danach geändert durch den Faktor.'), tw);
   assert.ok(t.includes(ui.TEXT.advice) && !t.includes('Doc. No.') && !t.includes('Die Spalte ISA'), t);
 });
 
@@ -362,15 +363,16 @@ test('Cessna 152 trocken (C2): Auswahl mit fünf Mustern, Kopf, Zahlen, Rechenwe
   assert.equal(block(html, '12'), null, 'Rückenwindpiste ohne Block');
   const b30 = text(block(html, '30'));
   assert.ok(b30.includes('Piste 30 · Gegenwind 7 kt'), b30);
-  assert.ok(b30.includes('Start 300 m 521 m 625 m') && b30.includes('Landung 219 m 432 m 520 m'), b30);
+  assert.ok(b30.includes('Start 300 m 521 m 625 m') && b30.includes('Landung 219 m 432 m gesamt ab 15 m Höhe 520 m'), b30);
   assert.ok(t.includes("Eingaben: Gewicht 758 kg (einzige Starttabelle) · Druckhöhe 1'630 ft (QNH 1018,0 hPa, Platzhöhe 1'759 ft) · Temperatur 15,0 °C · Piste trocken gerechnet Piste 30 (304° rechtweisend) · Gegenwind 7,76 kt, abgerundet 7 kt"), t);
   // Ausschnitte (alte Ableseregel: nächsthöherer Tabellenwert in beiden Achsen, also je eine Zelle), Werte in ft
   assert.deepEqual(afmGrids(html), [" ‖ [20 °C] ‖ [2'000 ft]: *910/1'690*", " ‖ [20 °C] ‖ [2'000 ft]: *520/1'270*"]);
   const tw = text(withoutAfm(html));
   assert.ok(tw.includes("Start · Handbuch, Figure 5-4, Seite 5-11 " + legend('ft') + " Tabellenwert 910 ft 1'690 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 846,3 ft 1'571,7 ft " +
     "Gras +15 % von 910 ft = +136,5 ft 982,8 ft 1'708,2 ft in Meter (× 0,3048) 299,56 m 520,66 m aufgerundet 300 m 521 m"), tw);
-  assert.ok(tw.includes("Landung · Handbuch, Figure 5-10, Seite 5-19 " + legend('ft') + " Tabellenwert 520 ft 1'270 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 483,6 ft 1'181,1 ft " +
-    "Gras +45 % von 520 ft = +234 ft 717,6 ft 1'415,1 ft in Meter (× 0,3048) 218,73 m 431,33 m aufgerundet 219 m 432 m"), tw);
+  assert.ok(tw.includes("Landung · Handbuch, Figure 5-10, Seite 5-19 " + legendLanding('ft') + " Tabellenwert 520 ft 1'270 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 483,6 ft 1'181,1 ft " +
+    "Gras +45 % von 520 ft = +234 ft 717,6 ft 1'415,1 ft in Meter (× 0,3048) 218,73 m 431,33 m aufgerundet 219 m 432 m " +
+    'davon Flug ab 15 m Höhe bis zum Aufsetzen 213 m Die Rollstrecke ist in beiden Werten dieselbe. Laut AFM-Tabelle sind es 750 ft Flug, danach geändert durch den Gegenwind und die Umrechnung in Meter.'), tw);
   ['KIAS', 'D1170-1-13PH', 'F1521792', 'Für nasses Gras nennt das AFM', 'keine Interpolation', '757,5 kg'].forEach((s) => assert.ok(!t.includes(s), 'nicht mehr angezeigt: ' + s));
   assert.ok(!html.includes('perf-factor'), 'keine Faktorzeile');
   assert.ok(!html.includes('perf-warn') && !html.includes('perf-note'));
@@ -383,7 +385,7 @@ test('Cessna 152 nass und über dem Tabellenbereich: Hinweis ohne Zuschlag, Zahl
   assert.ok(html.includes('class="perf-cond perf-warn"'));
   assert.ok(has(html, 'Piste gilt als nass: FGZO meldet «STANDING WATER» (Stand 18.11.2026, 10:38). Das AFM nennt für nasses Gras keinen Wert; Start- und Landestrecke können deutlich länger sein.'), text(html));
   assert.ok(!has(html, 'eingerechnet') && !has(html, '× 1,'), 'kein Zuschlag');
-  assert.ok(text(block(html, '30')).includes('Start 300 m 521 m 625 m') && text(block(html, '30')).includes('Landung 219 m 432 m 520 m'));
+  assert.ok(text(block(html, '30')).includes('Start 300 m 521 m 625 m') && text(block(html, '30')).includes('Landung 219 m 432 m gesamt ab 15 m Höhe 520 m'));
   html = render(wxPfa({ rain1hMm: 0.4 }), { aircraft: C152 });
   assert.ok(has(html, 'Piste gilt als nass: MeteoSchweiz hat in der letzten Stunde 0,4 mm Regen gemessen. Das AFM nennt für nasses Gras keinen Wert; Start- und Landestrecke können deutlich länger sein.'));
   html = render(wxPfa({ tempC: 40.1 }), { aircraft: C152 });
@@ -460,7 +462,7 @@ test('Rechenweg: Gegenwindkomponente abgeschnitten (nie gerundet), ganze kt abge
 test('Feststellungen: 50-%-Satz, Gegenwindgrenze, Überschreitungen, Gleichstand', () => {
   let html = render(wxPfa({ tempC: 10, qnhHpa: 1013.25, windDir: 304, windKt: 22 }), { aircraft: P2010 });   // K10a
   const b = text(block(html, '30'));
-  assert.ok(b.includes('Start – – 625 m') && b.includes('Landung 314 m 789 m 520 m'), b);
+  assert.ok(b.includes('Start – – 625 m') && b.includes('Landung 314 m 789 m gesamt ab 15 m Höhe 520 m'), b);
   assert.ok(b.includes('Start: Bei 22 kt Gegenwind würde die Windkorrektur des AFM die Strecke um mehr als die Hälfte verkürzen. Kein Wert.'), b);
   assert.ok(has(html, 'interpoliert für 10,0 °C 384,8 m 678 m Gegenwind 22 kt: −10 m je kt = −220 m, mehr als die Hälfte kein Wert Landung'), text(html));
   html = render(wxPfa({ qnhHpa: 1013.25, windDir: 304, windKt: 41 }));                                     // K11b
@@ -1225,7 +1227,7 @@ test('boot: Der Takt schreibt die Karte neu, das Auswahlfeld nicht (gleicher Kno
   env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 25, qnhHpa: 1015, windDir: 214, windKt: 10 }));     // K6
   await settle();
   // beide Phasen amber: Rollstrecke und Strecke über 15 m (VERSION 10)
-  assert.equal(teaserText(env), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m, über 15 m 560 m · Landung 288 m, über 15 m 533 m');
+  assert.equal(teaserText(env), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m, über 15 m 560 m · Landung 288 m, gesamt 533 m');
   assert.ok(env.teaser.innerHTML.includes('<b class="perf-amber">375&nbsp;m</b>'));
   assert.ok(env.teaser.innerHTML.includes('<span class="perf-t-ph"><span class="perf-nw">Start <b class="perf-amber">375&nbsp;m</b>,</span> ' +
     '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">560&nbsp;m</b><span class="perf-sr"> (länger als verfügbar)</span></span></span>'), env.teaser.innerHTML);
@@ -1242,27 +1244,27 @@ test('boot: Orange-Fall (VERSION 10, Live-Fall P2008JC) – Kurzzeile mit Streck
   await settle();
   env.win.LszkPerf.update(wxPfa({ tempC: 2, qnhHpa: 1020, windDir: 300, windKt: 2 }));
   await settle();
-  assert.equal(teaserText(env), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, über 15 m 635 m');
+  assert.equal(teaserText(env), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, gesamt 635 m');
   assert.ok(env.teaser.innerHTML.endsWith(' · <span class="perf-t-ph"><span class="perf-nw">Landung <b class="perf-amber">286&nbsp;m</b>,</span> ' +
-    '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">635&nbsp;m</b><span class="perf-sr"> (länger als verfügbar)</span></span></span></span>'), env.teaser.innerHTML);
-  assert.ok(shown(env).includes('Landung 286 m 635 m 520 m'), shown(env));
+    '<span class="perf-nw">gesamt <b class="perf-amber">635&nbsp;m</b><span class="perf-sr"> (Gesamtstrecke ab 15\u00a0m Höhe länger als verfügbar)</span></span></span></span>'), env.teaser.innerHTML);
+  assert.ok(shown(env).includes('Landung 286 m 635 m gesamt ab 15 m Höhe 520 m'), shown(env));
   // die Seite bekommt die Regel für die Phase amber mit dem übrigen CSS
   assert.ok(env.styles.some((s) => s.textContent.includes('.perf-t-ph { display: inline-block; }')), 'CSS .perf-t-ph');
-  // Gegenwind auf Piste 12 (625 m für die Landung): ohne Farbe, keine Strecke über 15 m mehr in der Kurzzeile
+  // Gegenwind auf Piste 12 (625 m für die Landung): ohne Farbe, keine Gesamtstrecke mehr in der Kurzzeile
   env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 2, qnhHpa: 1020, windDir: 124, windKt: 8 }));
   await settle();
   assert.equal(env.teaser.innerHTML, '<span class="perf-t-head">Tecnam P2008JC · Piste&nbsp;12</span>' +
     '<span class="perf-t-row">Rollstrecke: <span class="perf-nw">Start <b>197&nbsp;m</b></span> · <span class="perf-nw">Landung <b>239&nbsp;m</b></span></span>');
-  // wieder amber, dann Wechsel zur Tecnam P2010, windstill 50 °C (T4): zweimal rot wie bisher, ohne «über 15 m»
+  // wieder amber, dann Wechsel zur Tecnam P2010, windstill 50 °C (T4): zweimal rot wie bisher, ohne «über 15 m» und "gesamt"
   env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 2, qnhHpa: 1020, windDir: 300, windKt: 2 }));
   await settle();
-  assert.ok(teaserText(env).endsWith('Landung 286 m, über 15 m 635 m'), teaserText(env));
+  assert.ok(teaserText(env).endsWith('Landung 286 m, gesamt 635 m'), teaserText(env));
   choose(env, 'p2010');
   await settle();
   env.win.LszkPerf.update(wxPfa({ time: env.clock - 5 * MIN, tempC: 50, qnhHpa: 1013.25, windDir: null, windKt: 0 }));
   await settle();
   assert.equal(teaserText(env), 'Tecnam P2010 · windstill Rollstrecke: Start 637 m · Landung 526 m');
-  assert.ok(!env.teaser.innerHTML.includes('über 15') && !env.teaser.innerHTML.includes('perf-t-ph'), env.teaser.innerHTML);
+  assert.ok(!env.teaser.innerHTML.includes('über 15') && !env.teaser.innerHTML.includes('gesamt') && !env.teaser.innerHTML.includes('perf-t-ph'), env.teaser.innerHTML);
   assert.equal((env.teaser.innerHTML.match(/<span class="perf-sr"> \(Rollstrecke länger als verfügbar\)<\/span>/g) || []).length, 2);
 });
 
@@ -1349,7 +1351,7 @@ test('boot: Wechsel Cessna ↔ Tecnam, Wahl erst nach erfolgreichem Laden gespei
   assert.equal(env.store['lszk-perf-aircraft'], 'p2010');
   assert.ok(shown(env).includes('Start 409 m 744 m') && shown(env).includes("1'160 kg"), shown(env));
   assert.ok(shown(env).includes('Start · AFM, Section 5, Ziffer 7, Seite APV5-8') && shown(env).includes(ui.TEXT.advice));
-  assert.equal(teaserText(env), 'Tecnam P2010 · Piste 30 Rollstrecke: Start 409 m, über 15 m 744 m · Landung 423 m, über 15 m 897 m');
+  assert.equal(teaserText(env), 'Tecnam P2010 · Piste 30 Rollstrecke: Start 409 m, über 15 m 744 m · Landung 423 m, gesamt 897 m');
   assert.equal(env.sel.querySelector('select'), node);
   assert.equal(env.writesBy['perf-sel'], selWrites);
   choose(env, 'c172d');
@@ -1380,7 +1382,7 @@ test('boot: Wechsel zur Cessna 152 und zurück; die gespeicherte Wahl gilt beim 
   assert.ok(env.content.innerHTML.includes('<div class="perf-ac-sub" id="perf-ac-sub"><span class="perf-nw">HB-CFA</span> · <span class="perf-nw">HB-CYF</span> · ' +
     '<span class="perf-nw">HB-CYP</span></div><div class="perf-mass-one">Abfluggewicht: 758&nbsp;kg – das AFM hat nur diese Starttabelle.</div>'));
   let s = shown(env);
-  assert.ok(s.includes('Start 300 m 521 m 625 m') && s.includes('Landung 219 m 432 m 520 m') && s.includes("758 kg (1'670 lb)") && s.includes('Start · Handbuch, Figure 5-4, Seite 5-11') && s.includes(ui.TEXT.advice), s);
+  assert.ok(s.includes('Start 300 m 521 m 625 m') && s.includes('Landung 219 m 432 m gesamt ab 15 m Höhe 520 m') && s.includes("758 kg (1'670 lb)") && s.includes('Start · Handbuch, Figure 5-4, Seite 5-11') && s.includes(ui.TEXT.advice), s);
   assert.equal(teaserText(env), 'Cessna 152 · Piste 30 Rollstrecke: Start 300 m · Landung 219 m');
   // nächster Seitenaufruf mit der gespeicherten Wahl: die Auswahl entsteht gleich mit der gespeicherten Wahl
   const next = fakeBrowser({ store: { 'lszk-perf-aircraft': 'c152' }, initialWx: wxPfa() });

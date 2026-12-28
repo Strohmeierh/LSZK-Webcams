@@ -913,10 +913,10 @@ test('Anzeige: Zeile «Start möglich bis …» je Zustand wörtlich, in der Far
   assert.deepEqual(lines(parts(wxPfa(), { aircraft: P2010 }), '30'), [
     ['perf-amber', 'Start: Strecke über 15 m länger als die verfügbare Länge.'],
     ['perf-amber', "Start mit 1'160 kg laut AFM nicht möglich, möglich bis 1'060 kg."],
-    ['perf-amber', 'Landung: Strecke über 15 m länger als die verfügbare Länge.']]);
+    ['perf-amber', 'Landung: Gesamtstrecke ab 15 m Höhe länger als die verfügbare Länge.']]);
   assert.equal(lines(parts(wxPfa(), { aircraft: P2010, massText: '1100' }), '30')[1][1], "Start mit 1'100 kg laut AFM nicht möglich, möglich bis 1'060 kg.");
   // mit der Tabelle 1'060 kg möglich: keine Zeile
-  assert.deepEqual(lines(parts(wxPfa(), { aircraft: P2010, massText: '1060' }), '30').map((x) => x[1]), ['Landung: Strecke über 15 m länger als die verfügbare Länge.']);
+  assert.deepEqual(lines(parts(wxPfa(), { aircraft: P2010, massText: '1060' }), '30').map((x) => x[1]), ['Landung: Gesamtstrecke ab 15 m Höhe länger als die verfügbare Länge.']);
   // none, rot (Tecnam windstill 25 °C, Piste 12) und limit auf Piste 30 (Sollzeile T1)
   const t1 = GEWICHT.find((g) => g[0] === 'T1' && g[4] === null)[6];
   assert.deepEqual([t1['12'][1], t1['30'][1], t1['30'][2]], ['none', 'limit', 960]);

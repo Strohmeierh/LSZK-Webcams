@@ -41,6 +41,8 @@ const SR_RED = 'Rollstrecke länger als verfügbar';
 // Seit VERSION 10 hinter der sichtbaren Strecke über 15 m (vorher «Strecke über 15 m länger als verfügbar» hinter der
 // Rollstrecke; «über 15 m» würde jetzt doppelt vorgelesen)
 const SR_AMBER = 'länger als verfügbar';
+// Landung seit VERSION 14: sichtbar "gesamt" statt «über 15 m», das Hinweiswort sagt, wovon
+const SR_AMBER_LDG = 'Gesamtstrecke ab 15\u00a0m Höhe länger als verfügbar';
 
 // K2: QNH 1018, 15 °C, 290°/8 kt, Böe 14, kein Regen
 function wxPfa(over) {
@@ -96,17 +98,18 @@ function marked(teaser) {
 // Zeile «Rollstrecke: Start … · Landung …», streng nach Format, samt Hinweiswort hinter der zu langen Zahl.
 // Ohne Farbe, rot oder «kein Wert»: eine Phase in <span class="perf-nw"> wie bis VERSION 9. Amber (seit VERSION 10):
 // <span class="perf-t-ph"> aus zwei nicht umbrechenden Teilen «Start 375 m,» und «über 15 m 560 m», beide Zahlen amber,
-// das Hinweiswort hinter der Strecke über 15 m.
+// das Hinweiswort hinter der Strecke über 15 m. Bei der Landung seit VERSION 14 "gesamt 533 m".
 const NUM = "(\\d{1,3}(?:'\\d{3})*)";
 const PH_PLAIN = new RegExp('^<span class="perf-nw">(Start|Landung) (?:<span class="perf-nov">kein Wert</span>|(bis )?(?:<b>' + NUM +
   '&nbsp;m</b>|<b class="perf-red">' + NUM + '&nbsp;m</b><span class="perf-sr"> \\((' + SR_RED + ')\\)</span>))</span>$');
-const PH_AMBER = new RegExp('^<span class="perf-t-ph"><span class="perf-nw">(Start|Landung) (bis )?<b class="perf-amber">' + NUM + '&nbsp;m</b>,</span> ' +
-  '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">' + NUM + '&nbsp;m</b><span class="perf-sr"> \\((' + SR_AMBER + ')\\)</span></span></span>$');
+const phAmber = (phase, word, sr) => new RegExp('^<span class="perf-t-ph"><span class="perf-nw">(' + phase + ') (bis )?<b class="perf-amber">' + NUM + '&nbsp;m</b>,</span> ' +
+  '<span class="perf-nw">' + word + ' <b class="perf-amber">' + NUM + '&nbsp;m</b><span class="perf-sr"> \\((' + sr + ')\\)</span></span></span>$');
+const PH_AMBER = [phAmber('Start', 'über 15&nbsp;m', SR_AMBER), phAmber('Landung', 'gesamt', SR_AMBER_LDG)];
 const ROW = /^<span class="perf-t-row">Rollstrecke: (.*) · (.*)<\/span>$/;
 const num = (s) => Number(s.replace(/'/g, ''));
 // Eine Phase: { phase, value (null bei «kein Wert»), bis, cls, over (Strecke über 15 m, nur amber, sonst null), sr }
 function phaseOf(html) {
-  let m = PH_AMBER.exec(html);
+  let m = PH_AMBER[0].exec(html) || PH_AMBER[1].exec(html);
   if (m) return { phase: m[1], bis: !!m[2], cls: 'perf-amber', value: num(m[3]), over: num(m[4]), sr: m[5] };
   m = PH_PLAIN.exec(html);
   assert.ok(m, 'Phase: ' + html);
@@ -141,13 +144,14 @@ function assertCleanTeaser(teaser, label) {
   (teaser.match(/class="[^"]*"/g) || []).forEach((c) => c.slice(7, -1).split(/\s+/).forEach((k) => assert.ok(k.startsWith('perf-'), label + ': Klasse ' + k)));
   assert.ok(!/ id="/.test(teaser), label + ': id in der Kurzzeile');
   // Keine Vorbehaltszeilen mehr; in Kopf und Zeile sichtbar nie «verfügbar» (die Zustandstexte ohne Zahlen bleiben wie
-  // bisher, etwa «Daten nicht verfügbar – keine Berechnung»). «über 15 m» nur in der Zeile, genau einmal je Phase amber
-  // (VERSION 10), nie im Kopf
+  // bisher, etwa «Daten nicht verfügbar – keine Berechnung»). «über 15 m» (Start) und "gesamt" (Landung, VERSION 14) nur in
+  // der Zeile, genau einmal, wenn die Phase amber ist (VERSION 10), nie im Kopf
   assert.ok(!teaser.includes('\u26a0') && !teaser.includes('perf-t-warn'), label + ': Warnzeichen oder Vorbehaltszeile');
   items(teaser).filter(([c]) => c !== 'perf-t-state' && c !== 'perf-t-load').forEach(([c, t, html]) => {
     assert.ok(!/verfügbar/.test(t), label + ': «verfügbar» sichtbar in ' + c);
-    const amber = c === 'perf-t-row' ? (html.match(/<span class="perf-t-ph">/g) || []).length : 0;
-    assert.equal((t.match(/über 15/g) || []).length, amber, label + ': «über 15 m» sichtbar in ' + c);
+    const amber = (ph) => (c === 'perf-t-row' ? html.split('<span class="perf-t-ph"><span class="perf-nw">' + ph).length - 1 : 0);
+    assert.equal((t.match(/über 15/g) || []).length, amber('Start'), label + ': «über 15 m» sichtbar in ' + c);
+    assert.equal((t.match(/gesamt/g) || []).length, amber('Landung'), label + ': "gesamt" sichtbar in ' + c);
   });
 }
 
@@ -194,15 +198,15 @@ test('Kurzzeile mit Ergebnis: Kopf und Rollstrecke Start und Landung, Farbe nach
     ['K5n windstill nass', parts(CALM({ rain1hMm: 0.4 })), [C + 'windstill', roll('[amber]423 m, über 15 m [amber]630 m', '279 m')]],
     ['K12 ohne Windrichtung (wieder im Kopf)', parts(NODIR()), [C + 'ohne Windrichtung', roll('328 m', '270 m')]],
     ['K6 Wind quer', parts(wxPfa({ tempC: 25, qnhHpa: 1015, windDir: 214, windKt: 10 })), [C + 'Wind quer',
-      roll('[amber]375 m, über 15 m [amber]560 m', '[amber]288 m, über 15 m [amber]533 m')]],
-    ['K17 215°', parts(wxPfa({ tempC: 25, qnhHpa: 1015, windDir: 215, windKt: 10 })), [C + 'Piste 30', roll('375 m', '[amber]288 m, über 15 m [amber]533 m')]],
+      roll('[amber]375 m, über 15 m [amber]560 m', '[amber]288 m, gesamt [amber]533 m')]],
+    ['K17 215°', parts(wxPfa({ tempC: 25, qnhHpa: 1015, windDir: 215, windKt: 10 })), [C + 'Piste 30', roll('375 m', '[amber]288 m, gesamt [amber]533 m')]],
     ['K8 Tecnam', parts(wxPfa(), { aircraft: P2010 }), [HEAD + 'Tecnam P2010 · Piste 30',
-      roll('[amber]409 m, über 15 m [amber]744 m', '[amber]423 m, über 15 m [amber]897 m')]],
+      roll('[amber]409 m, über 15 m [amber]744 m', '[amber]423 m, gesamt [amber]897 m')]],
     ['K10a Tecnam, Start ohne Wert', parts(wxPfa({ tempC: 10, qnhHpa: 1013.25, windDir: 304, windKt: 22 }), { aircraft: P2010 }),
-      [HEAD + 'Tecnam P2010 · Piste 30', roll('[nov]kein Wert', '[amber]314 m, über 15 m [amber]789 m')]],
+      [HEAD + 'Tecnam P2010 · Piste 30', roll('[nov]kein Wert', '[amber]314 m, gesamt [amber]789 m')]],
     ['K11b Gegenwind 41 kt', parts(wxPfa({ qnhHpa: 1013.25, windDir: 304, windKt: 41 })), [C + 'Piste 30', roll('[nov]kein Wert', '[nov]kein Wert')]],
     ['T1 Tecnam windstill 25 °C: rot', parts(CALM({ tempC: 25 }), { aircraft: P2010 }),
-      [HEAD + 'Tecnam P2010 · windstill', roll('[red]526 m', '[amber]485 m, über 15 m [amber]960 m')]],
+      [HEAD + 'Tecnam P2010 · windstill', roll('[red]526 m', '[amber]485 m, gesamt [amber]960 m')]],
     ['T4 Tecnam 50 °C: zweimal rot', parts(CALM({ tempC: 50 }), { aircraft: P2010 }),
       [HEAD + 'Tecnam P2010 · windstill', roll('[red]637 m', '[red]526 m')]],
     ['C2 Cessna 152', parts(wxPfa(), { aircraft: C152 }), [HEAD + 'Cessna 152 · Piste 30', roll('300 m', '219 m')]],
@@ -237,11 +241,11 @@ test('Kurzzeile mit Ergebnis: Kopf und Rollstrecke Start und Landung, Farbe nach
     '<span class="perf-t-row">Rollstrecke: <span class="perf-t-ph"><span class="perf-nw">Start <b class="perf-amber">375&nbsp;m</b>,</span> ' +
     '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">560&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER + ')</span></span></span> · ' +
     '<span class="perf-t-ph"><span class="perf-nw">Landung <b class="perf-amber">288&nbsp;m</b>,</span> ' +
-    '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">533&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER + ')</span></span></span></span>');
+    '<span class="perf-nw">gesamt <b class="perf-amber">533&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER_LDG + ')</span></span></span></span>');
   const t1 = parts(CALM({ tempC: 25 }), { aircraft: P2010 }).teaser;
   assert.ok(t1.includes('<span class="perf-nw">Start <b class="perf-red">526&nbsp;m</b><span class="perf-sr"> (' + SR_RED + ')</span></span> · '), t1);
   assert.ok(t1.includes(' · <span class="perf-t-ph"><span class="perf-nw">Landung <b class="perf-amber">485&nbsp;m</b>,</span> ' +
-    '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">960&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER + ')</span></span></span>'), t1);
+    '<span class="perf-nw">gesamt <b class="perf-amber">960&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER_LDG + ')</span></span></span>'), t1);
 });
 
 /* ── Fall amber: Strecke über 15 m sichtbar (VERSION 10) ───── */
@@ -257,14 +261,14 @@ test('Orange-Fall mit einer Piste (Live-Fall vom 30.11.2026, P2008JC Piste 30): 
     '<span class="perf-t-head">Tecnam P2008JC · Piste&nbsp;30</span>' +
     '<span class="perf-t-row">Rollstrecke: <span class="perf-nw">Start <b>236&nbsp;m</b></span> · ' +
     '<span class="perf-t-ph"><span class="perf-nw">Landung <b class="perf-amber">286&nbsp;m</b>,</span> ' +
-    '<span class="perf-nw">über 15&nbsp;m <b class="perf-amber">635&nbsp;m</b><span class="perf-sr"> (länger als verfügbar)</span></span></span></span>');
-  assert.deepEqual(marked(p.teaser), [HEAD + 'Tecnam P2008JC · Piste 30', roll('236 m', '[amber]286 m, über 15 m [amber]635 m')]);
+    '<span class="perf-nw">gesamt <b class="perf-amber">635&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER_LDG + ')</span></span></span></span>');
+  assert.deepEqual(marked(p.teaser), [HEAD + 'Tecnam P2008JC · Piste 30', roll('236 m', '[amber]286 m, gesamt [amber]635 m')]);
   // sichtbar und vorgelesen
-  assert.equal(plain(visible(p.teaser)), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, über 15 m 635 m');
-  assert.equal(plain(p.teaser), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, über 15 m 635 m (länger als verfügbar)');
+  assert.equal(plain(visible(p.teaser)), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, gesamt 635 m');
+  assert.equal(plain(p.teaser), 'Tecnam P2008JC · Piste 30 Rollstrecke: Start 236 m · Landung 286 m, gesamt 635 m (Gesamtstrecke ab 15 m Höhe länger als verfügbar)');
   assertCleanTeaser(p.teaser, 'Live-Fall');
-  // Die Karte bleibt, wie sie war
-  assert.ok(p.body.includes('<div class="perf-finding perf-amber">Landung: Strecke über 15 m länger als die verfügbare Länge.</div>'));
+  // Feststellung in der Karte (Wortlaut der Landung seit VERSION 14)
+  assert.ok(p.body.includes('<div class="perf-finding perf-amber">Landung: Gesamtstrecke ab 15&nbsp;m Höhe länger als die verfügbare Länge.</div>'));
   // Eine Piste mit Gegenwind, Start amber (K14n): «Start 437 m, über 15 m 651 m», die Landung ohne Farbe
   const k14 = parts(wxPfa({ tempC: 10.8, qnhHpa: 998.2, windDir: 247, windKt: 8.7, rain1hMm: 0.4 }));
   assert.deepEqual(rowOf(items(k14.teaser)[1][2]), [
@@ -279,7 +283,7 @@ test('Orange-Fall mit mehreren Pisten: grösste Strecke über 15 m unter den Pis
   let p = parts(wxPfa({ tempC: 25, qnhHpa: 1015, windDir: 214, windKt: 10 }));
   assert.deepEqual(cardBlocks(p.body).map((b) => [b.id, b.rows.Start.oo, b.rows.Start.avail, b.rows.Start.amber, b.rows.Landung.oo, b.rows.Landung.avail, b.rows.Landung.amber]),
     [['12', 560, 520, true, 533, 625, false], ['30', 560, 625, false, 533, 520, true]]);
-  assert.deepEqual(marked(p.teaser), [C + 'Wind quer', roll('[amber]375 m, über 15 m [amber]560 m', '[amber]288 m, über 15 m [amber]533 m')]);
+  assert.deepEqual(marked(p.teaser), [C + 'Wind quer', roll('[amber]375 m, über 15 m [amber]560 m', '[amber]288 m, gesamt [amber]533 m')]);
   // Platz mit Gras (Piste 12) und Hartbelag (Piste 30), windstill: Pisten mit verschiedenen Strecken
   const field = (a12, a30) => {
     const f = clone(mixed);
@@ -480,7 +484,7 @@ function gleichlauf(ctx, label, stats) {
     assert.equal(r.bis, cells.some((c) => c.gr !== maxGr), label + ' ' + phase + ': «bis»');
     const red = cells.some((c) => c.red), amber = !red && cells.some((c) => c.amber);
     assert.equal(r.cls, red ? 'perf-red' : (amber ? 'perf-amber' : null), label + ' ' + phase + ': Farbe');
-    assert.equal(r.sr, red ? SR_RED : (amber ? SR_AMBER : null), label + ' ' + phase + ': Hinweiswort');
+    assert.equal(r.sr, red ? SR_RED : (amber ? (k ? SR_AMBER_LDG : SR_AMBER) : null), label + ' ' + phase + ': Hinweiswort');
     const over = cells.filter((c) => c.amber);
     const maxOver = amber ? Math.max(...over.map((c) => c.oo)) : null;
     assert.equal(r.over, maxOver, label + ' ' + phase + ': Strecke über 15 m');
@@ -595,20 +599,21 @@ test('Hinweiswörter für Screenreader: hinter der zu langen Zahl, passend zur F
   // T1: Start rot (Hinweiswort hinter der Rollstrecke), Landung amber (hinter der Strecke über 15 m)
   let p = parts(CALM({ tempC: 25 }), { aircraft: P2010 });
   const ph = rowOf(items(p.teaser)[1][2]);
-  assert.deepEqual([ph[0].cls, ph[0].sr, ph[1].cls, ph[1].sr], ['perf-red', SR_RED, 'perf-amber', SR_AMBER]);
-  assert.equal(plain(p.teaser), 'Tecnam P2010 · windstill Rollstrecke: Start 526 m (' + SR_RED + ') · Landung 485 m, über 15 m 960 m (' + SR_AMBER + ')');
+  assert.deepEqual([ph[0].cls, ph[0].sr, ph[1].cls, ph[1].sr], ['perf-red', SR_RED, 'perf-amber', SR_AMBER_LDG]);
+  assert.equal(plain(p.teaser), 'Tecnam P2010 · windstill Rollstrecke: Start 526 m (' + SR_RED + ') · Landung 485 m, gesamt 960 m (' + SR_AMBER_LDG.replace('\u00a0', ' ') + ')');
   // ohne Farbe kein Hinweiswort, bei «kein Wert» keines
   p = parts(wxPfa());
   assert.ok(!p.teaser.includes('perf-sr'), p.teaser);
   p = parts(wxPfa({ qnhHpa: 1013.25, windDir: 304, windKt: 41 }));
   assert.ok(!p.teaser.includes('perf-sr'), p.teaser);
-  // sichtbar: Rollstrecke und Strecke über 15 m; vorgelesen dazu je Phase einmal «(länger als verfügbar)» hinter der
-  // Strecke über 15 m. «über 15 m» kommt je Phase genau einmal vor, auch mit den versteckten Wörtern.
+  // sichtbar: Rollstrecke und Strecke über 15 m bzw. bei der Landung "gesamt"; vorgelesen dazu je Phase einmal das
+  // Hinweiswort dahinter. «über 15 m» kommt nur beim Start vor, genau einmal, auch mit den versteckten Wörtern.
   p = parts(wxPfa({ tempC: 25, qnhHpa: 1015, windDir: 214, windKt: 10 }));
-  assert.equal(plain(visible(p.teaser)), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m, über 15 m 560 m · Landung 288 m, über 15 m 533 m');
+  assert.equal(plain(visible(p.teaser)), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m, über 15 m 560 m · Landung 288 m, gesamt 533 m');
   assert.equal(plain(p.teaser), 'Cessna 172 JT-A G1000 · Wind quer Rollstrecke: Start 375 m, über 15 m 560 m (' + SR_AMBER + ') · ' +
-    'Landung 288 m, über 15 m 533 m (' + SR_AMBER + ')');
-  assert.equal(plain(p.teaser).split('über 15').length - 1, 2);
+    'Landung 288 m, gesamt 533 m (' + SR_AMBER_LDG.replace('\u00a0', ' ') + ')');
+  assert.equal(plain(p.teaser).split('über 15').length - 1, 1);
+  assert.ok(plain(p.teaser).split('über 15')[0].endsWith('Start 375 m, '), 'nur beim Start');
   assert.equal((p.teaser.match(/<span class="perf-sr">/g) || []).length, 2);
   // das Hinweiswort steht direkt hinter der amber Strecke über 15 m, nicht mehr hinter der Rollstrecke
   assert.ok(!/<b class="perf-amber">[^<]*<\/b>,<\/span> <span class="perf-sr">/.test(p.teaser), p.teaser);
@@ -620,6 +625,7 @@ test('Hinweiswörter für Screenreader: hinter der zu langen Zahl, passend zur F
     .forEach((x) => assert.ok(m[1].includes(x), '.perf-sr: ' + x));
   assert.equal(ui.TEASER.srRed, '(' + SR_RED + ')');
   assert.equal(ui.TEASER.srAmber, '(' + SR_AMBER + ')');
+  assert.equal(ui.TEASER.srAmberLanding, '(' + SR_AMBER_LDG + ')');
 });
 
 /* ── Maskierung ───────────────────────────────────────────── */
@@ -794,7 +800,7 @@ test('Schalter «Richtwert AFM» eingeschaltet: eigenes Element direkt nach dem 
   assert.deepEqual(marked(parts(wxPfa({ qnhHpa: 1013.25, windDir: 304, windKt: 41 }), { afmTag: true }).teaser),
     [HEAD + 'Cessna 172 JT-A G1000 · Piste 30', roll('[nov]kein Wert', '[nov]kein Wert')]);
   assert.deepEqual(marked(parts(wxPfa({ tempC: 10, qnhHpa: 1013.25, windDir: 304, windKt: 22 }), { aircraft: P2010, afmTag: true }).teaser),
-    [HEAD + 'Tecnam P2010 · Piste 30', 'perf-t-tag: Richtwert AFM', roll('[nov]kein Wert', '[amber]314 m, über 15 m [amber]789 m')]);
+    [HEAD + 'Tecnam P2010 · Piste 30', 'perf-t-tag: Richtwert AFM', roll('[nov]kein Wert', '[amber]314 m, gesamt [amber]789 m')]);
   // Beispiele: eine Piste, windstill nass, ohne Windrichtung
   assert.deepEqual(marked(parts(wxPfa(), { afmTag: true }).teaser), [HEAD + 'Cessna 172 JT-A G1000 · Piste 30', 'perf-t-tag: Richtwert AFM', roll('331 m', '265 m')]);
   assert.deepEqual(marked(parts(CALM({ rain1hMm: 0.4 }), { afmTag: true }).teaser),
