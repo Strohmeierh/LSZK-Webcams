@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
 const ui = require(path.join(ROOT, 'perf', 'perf-ui.js'));
 const core = require(path.join(ROOT, 'perf', 'perf.js'));
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-const { afmGrids, withoutAfm, legend, legendLanding } = require('./helpers/afm.js');
+const { afmGrids, withoutAfm, legend, legendLanding, titles, titlesLanding } = require('./helpers/afm.js');
 const C172D = readJson('perf/aircraft/c172d.json');
 const C152 = readJson('perf/aircraft/c152.json');
 const P2008 = readJson('perf/aircraft/p2008.json');
@@ -50,12 +50,12 @@ test("Ausschnitt: Cessna 172 JT-A bei 1'630 ft und 15 °C – Start in m, Landun
     " ‖ 10 °C | [15,0 °C] | 20 °C ‖ 1'000 ft: 585/1'350 | ~ | 605/1'385 ‖ [1'630 ft]: ~ | *610,75/1'389,55* | ~ ‖ 2'000 ft: 610/1'385 | ~ | 630/1'420"
   ]);
   const t = text(withoutAfm(calcOf(html)));
-  assert.ok(t.includes("Tabelle 1'157 kg " + legend('m') + " interpoliert für 1'630 ft / 15,0 °C 288,1 m 451,03 m Gegenwind 7 kt"), t);
-  assert.ok(t.includes("maximales Landegewicht 1'157 kg " + legendLanding('ft') + " interpoliert für 1'630 ft / 15,0 °C 610,75 ft 1'389,55 ft Gegenwind 7 kt"), t);
-  // Reihenfolge: Kopf der Phase, Legende, Ausschnitt, Wertzeile
+  assert.ok(t.includes("Tabelle 1'157 kg " + legend('m') + ' ' + titles + " interpoliert für 1'630 ft / 15,0 °C 288,1 m 451,03 m Gegenwind 7 kt"), t);
+  assert.ok(t.includes("maximales Landegewicht 1'157 kg " + legendLanding('ft') + ' ' + titlesLanding + " interpoliert für 1'630 ft / 15,0 °C 610,75 ft 1'389,55 ft Gegenwind 7 kt"), t);
+  // Reihenfolge: Kopf der Phase, Legende, Ausschnitt, Spaltentitel, Wertzeile
   const c = calcOf(html);
-  const i = ['Start <span', ui.TEXT.calcAfm, '<tr class="perf-steps-afm">', 'interpoliert für 1'].map((s) => c.indexOf(s));
-  assert.ok(i[0] >= 0 && i[0] < i[1] && i[1] < i[2] && i[2] < i[3], i.join(' '));
+  const i = ['Start <span', ui.TEXT.calcAfm, '<tr class="perf-steps-afm">', '<tr class="perf-steps-cols">', 'interpoliert für 1'].map((s) => c.indexOf(s));
+  assert.ok(i[0] >= 0 && i.every((x, k) => k === 0 || i[k - 1] < x), i.join(' '));
   assert.equal(ui.TEXT.calcAfm, 'oben Rollstrecke, unten über 15&nbsp;m, blau die Eingabe oder der abgelesene Wert');
   assert.equal(ui.TEXT.calcAfmLanding, 'oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe oder der abgelesene Wert');
   // Ausschnitt und Wertzeile kommen aus derselben Rechnung wie die Karte
@@ -75,7 +75,7 @@ test('Ausschnitt: Tecnam P2008JC mit 625 kg – je Starttabelle ein Ausschnitt (
   assert.ok(g[2].startsWith(' ‖ 0 °C | [15,0 °C] | 25 °C ‖ '), 'Landung ohne Gewicht im Kopf: ' + g[2]);
   const t = text(withoutAfm(calcOf(html)));
   // 625 kg liegt in der Mitte: (246,282 + 203,362) / 2 = 224,822 und (427,028 + 354,848) / 2 = 390,938
-  assert.ok(t.includes('Tabellen 650 und 600 kg ' + legend('m') + ' interpoliert für 625 kg 224,822 m 390,938 m Gegenwind'), t);
+  assert.ok(t.includes('Tabellen 650 und 600 kg ' + legend('m') + ' ' + titles + ' interpoliert für 625 kg 224,822 m 390,938 m Gegenwind'), t);
   assert.ok(!t.includes('kg · interpoliert') && !t.includes('kg · Tabellenwert'), 'keine Wertzeile je Gewichtstabelle');
 });
 
@@ -84,14 +84,14 @@ test("Ausschnitt: Cessna 152 genau auf 2'000 ft und 20 °C – eine Zelle, «Tab
   let html = render(wxPfa({ qnhHpa: 1004.46, tempC: 20 }), { aircraft: C152 });
   assert.ok(text(html).includes("Druckhöhe 2'000 ft"), text(html));
   assert.equal(afmGrids(html)[0], " ‖ [20 °C] ‖ [2'000 ft]: *910/1'690*");
-  assert.ok(text(withoutAfm(calcOf(html))).includes(legend('ft') + " Tabellenwert 910 ft 1'690 ft Gegenwind"), text(calcOf(html)));
+  assert.ok(text(withoutAfm(calcOf(html))).includes(legend('ft') + ' ' + titles + " Tabellenwert 910 ft 1'690 ft Gegenwind"), text(calcOf(html)));
   // −5 °C (Tabelle ab 0 °C): Spalte 0 °C blau, die Druckhöhe interpoliert; Wertzeile nennt nur die interpolierte Achse
   html = render(wxPfa({ tempC: -5 }), { aircraft: C152 });
   assert.deepEqual(afmGrids(html), [
     " ‖ [0 °C] ‖ 1'000 ft: ~705/1'310 ‖ [1'630 ft]: *749,1/1'395,05* ‖ 2'000 ft: ~775/1'445",
     " ‖ [0 °C] ‖ 1'000 ft: ~465/1'185 ‖ [1'630 ft]: *477,6/1'203,9* ‖ 2'000 ft: ~485/1'215"
   ]);
-  assert.ok(text(withoutAfm(calcOf(html))).includes(legend('ft') + " interpoliert für 1'630 ft 749,1 ft 1'395,05 ft Gegenwind"), text(calcOf(html)));
+  assert.ok(text(withoutAfm(calcOf(html))).includes(legend('ft') + ' ' + titles + " interpoliert für 1'630 ft 749,1 ft 1'395,05 ft Gegenwind"), text(calcOf(html)));
 });
 
 test('Ausschnitt: CSS – eigene Klassen (keine Doppelung mit dem Kartenraster .perf-grid), Blau der Seite, fetter Schnittpunkt', () => {
@@ -110,7 +110,7 @@ test('Ausschnitt: CSS – eigene Klassen (keine Doppelung mit dem Kartenraster .
   ].forEach((s) => assert.ok(css.includes(s), 'CSS fehlt: ' + s));
   // die Regeln des Ausschnitts stehen nach denen der Schritt-Tabelle (gleiche Spezifität: die spätere gilt)
   assert.ok(css.indexOf('.perf-steps .perf-afm th, .perf-steps .perf-afm td {') > css.indexOf('.perf-steps td { color: var(--text); white-space: nowrap; }'));
-  assert.ok(css.indexOf('.perf-steps .perf-afm thead th {') > css.indexOf('.perf-steps thead th {'));
+  assert.ok(css.includes('.perf-steps .perf-afm thead th {') && !css.includes('.perf-steps thead th {'), 'ein Tabellenkopf nur noch im Ausschnitt');
 });
 
 test('Ausschnitt: Daten – Zeilen Druckhöhe, Spalten Temperatur, in jeder Tabelle jedes Musters (auch je Startgewicht)', () => {
@@ -135,8 +135,8 @@ test('Ausschnitt: Daten – Zeilen Druckhöhe, Spalten Temperatur, in jeder Tabe
 
 // VERSION 13 (28.12.2026): Druckhöhe anklickbar (tests/perf-druckhoehe.test.js);
 // VERSION 12 (06.12.2026): strengere Prüfung der Anzeigetexte (tests/perf-maule.test.js); VERSION 11: Maule MX-7-235
-test('Version: Anzeige und Kern VERSION 14, ?v=14 in index.html', () => {
-  assert.deepEqual([ui.VERSION, core.VERSION], [14, 14]);
+test('Version: Anzeige und Kern VERSION 15, ?v=15 in index.html', () => {
+  assert.deepEqual([ui.VERSION, core.VERSION], [15, 15]);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.ok(html.includes('<script defer src="perf/perf.js?v=14"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=14"></script>'));
+  assert.ok(html.includes('<script defer src="perf/perf.js?v=15"></script>') && html.includes('<script defer src="perf/perf-ui.js?v=15"></script>'));
 });

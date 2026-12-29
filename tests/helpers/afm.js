@@ -11,7 +11,8 @@
 //   *a/b* = Schnittpunkt, ~ = leere blaue Zelle, ~a/b = Tabellenwert auf der blauen Linie, a/b = übriger Tabellenwert)
 // withoutAfm(html): html ohne die Ausschnitt-Zeilen (für Textvergleiche der übrigen Schritte)
 // legend(unit): Text der Legende über dem Ausschnitt
-// legendLanding(unit): dasselbe bei der Landung, davor ihre eigenen Spaltentitel (VERSION 14)
+// legendLanding(unit): dasselbe bei der Landung
+// titles, titlesLanding: Text der Spaltentitel direkt über der ersten Wertzeile (VERSION 15)
 // AFM_ROW: Muster einer Ausschnitt-Zeile (global; für eigene Zerlegungen, etwa Platzhalter vor dem Zerlegen in Zeilen)
 'use strict';
 const assert = require('node:assert/strict');
@@ -61,7 +62,8 @@ function afmGrids(html) {
 
 const withoutAfm = (html) => html.replace(AFM_ROW, '');
 const legend = (unit) => 'AFM-Tabelle in ' + unit + ': oben Rollstrecke, unten über 15 m, blau die Eingabe oder der abgelesene Wert';
-const legendLanding = (unit) => 'Rollstrecke gesamt ab 15 m Höhe AFM-Tabelle in ' + unit +
+const legendLanding = (unit) => 'AFM-Tabelle in ' + unit +
   ': oben Rollstrecke, unten gesamt ab 15 m Höhe, blau die Eingabe oder der abgelesene Wert';
+const titles = 'Rollstrecke über 15 m', titlesLanding = 'Rollstrecke gesamt ab 15 m Höhe';
 
-module.exports = { afmTables, afmGrids, withoutAfm, legend, legendLanding, AFM_ROW };
+module.exports = { afmTables, afmGrids, withoutAfm, legend, legendLanding, titles, titlesLanding, AFM_ROW };

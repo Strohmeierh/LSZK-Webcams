@@ -94,8 +94,8 @@ const ROW = {
   note: /^<tr><td class="perf-steps-note" colspan="3">([^<]*)<\/td><\/tr>$/,
   stop: /^<tr><th scope="row">([^<]*)<\/th><td class="perf-nov" colspan="2">kein Wert<\/td><\/tr>$/,
   res: /^<tr class="perf-steps-res"><th scope="row">aufgerundet<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>$/,
-  // Landung (VERSION 14): Spaltentitel und Flug bis zum Aufsetzen
-  cols: /^<tr class="perf-steps-cols"><td><\/td><th scope="col">Rollstrecke<\/th><th scope="col">gesamt ab<br>15&nbsp;m Höhe<\/th><\/tr>$/,
+  // Spaltentitel direkt über der ersten Wertzeile (VERSION 15), Flug bis zum Aufsetzen (VERSION 14)
+  cols: /^<tr class="perf-steps-cols"><td><\/td><th scope="col">Rollstrecke<\/th><th scope="col">(über 15&nbsp;m|gesamt ab<br>15&nbsp;m Höhe)<\/th><\/tr>$/,
   air: /^<tr class="perf-steps-air"><th scope="row">davon Flug ab 15&nbsp;m Höhe bis zum Aufsetzen<\/th><td><\/td><td>([^<]*)<\/td><\/tr>$/,
   afm: /^<tr class="perf-steps-afm" data-afm="(\d+)"><\/tr>$/
 };
@@ -108,7 +108,7 @@ function parseCalc(html, ctx) {
   const inp = /^<p><span class="perf-calc-h">Eingaben:<\/span> ([^<]*)<\/p>/.exec(rest);
   assert.ok(inp, ctx + ': Zeile Eingaben');
   rest = rest.slice(inp[0].length);
-  const G = /^<p><span class="perf-calc-h">(Pisten? )([^<]*)<\/span>([^<]*)<\/p><table class="perf-steps"><thead><tr><th><\/th><th scope="col">Rollstrecke<\/th><th scope="col">über 15 m<\/th><\/tr><\/thead>((?:<tbody>.*?<\/tbody>)+)<\/table>/;
+  const G = /^<p><span class="perf-calc-h">(Pisten? )([^<]*)<\/span>([^<]*)<\/p><table class="perf-steps">((?:<tbody>.*?<\/tbody>)+)<\/table>/;
   const groups = [];
   let g;
   while ((g = G.exec(rest))) {
@@ -127,7 +127,7 @@ function parseCalc(html, ctx) {
         if ((x = ROW.res.exec(tr))) return { kind: 'res', label: 'aufgerundet', a: text(x[1]).trim(), b: text(x[2]).trim() };
         if ((x = ROW.note.exec(tr))) return { kind: 'note', label: text(x[1]).trim() };
         if ((x = ROW.stop.exec(tr))) return { kind: 'stop', label: text(x[1]).trim() };
-        if (ROW.cols.test(tr)) return { kind: 'cols', label: 'Spaltentitel' };
+        if ((x = ROW.cols.exec(tr))) return { kind: 'cols', label: text(x[1]).trim() };
         if ((x = ROW.air.exec(tr))) return { kind: 'air', label: 'Flug', b: text(x[1]).trim() };
         if ((x = ROW.afm.exec(tr))) return { kind: 'afm', label: 'Ausschnitt', grids: afmGrids(afms[Number(x[1])]), tables: afmTables(afms[Number(x[1])]) };
         return assert.fail(ctx + ': unbekannte Zeile «' + tr + '»');
@@ -202,10 +202,10 @@ function checkPhase(P, ph, ac, rwy, inp, pa, kt, ctx, stats, note) {
   const steps = [];
   // Ablesung (VERSION 8): Legende, ein Ausschnitt mit den Zellen aus den Flugzeugdaten, dann die Wertzeile
   const land = ph === 'landing';
-  if (land) take('cols');
-  assert.equal((land ? 'Rollstrecke gesamt ab 15 m Höhe ' : '') + take('note').label, land ? legendLanding(unit) : legend(unit), ctx + ': Legende des Ausschnitts');
+  assert.equal(take('note').label, land ? legendLanding(unit) : legend(unit), ctx + ': Legende des Ausschnitts');
   const exp = expectTable(chart, pa, inp[0]);
   const grids = take('afm').grids;
+  assert.equal(take('cols').label, land ? 'gesamt ab 15 m Höhe' : 'über 15 m', ctx + ': Spaltentitel direkt über der Wertzeile');
   const shownTab = exp.cells;
   let table;
   if (exp.t0 !== null) {
@@ -314,9 +314,10 @@ function ruleOf(acId) { return acId === 'p2010' ? RULE_P2010_ALT : (acId === 'c1
 
 // Legende und Ausschnitt mit genau einer abgelesenen Zelle (alte Ableseregel), als HTML wie in perf/perf-ui.js VERSION 8
 const legendRow = (u) => '<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + u + ': ' + ui.TEXT.calcAfm + '</td></tr>';
-// Landung (VERSION 14): eigene Spaltentitel, dann ihre Legende
-const landingRows = (u) => '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">gesamt ab<br>15&nbsp;m Höhe</th></tr>' +
-  '<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + u + ': oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe oder der abgelesene Wert</td></tr>';
+// Spaltentitel direkt über der ersten Wertzeile (VERSION 15), Landung: gesamt ab 15 m Höhe
+const colsRow = (t) => '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">' + t + '</th></tr>';
+const START_COLS = colsRow('über 15&nbsp;m'), LAND_COLS = colsRow('gesamt ab<br>15&nbsp;m Höhe');
+const landingRows = (u) => '<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + u + ': oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe oder der abgelesene Wert</td></tr>';
 const oneCell = (pa, t, a, b) => '<tr class="perf-steps-afm"><td colspan="3"><table class="perf-afm"><thead><tr><th class="perf-afm-cap" scope="col"></th>' +
   '<th scope="col" class="perf-afm-in">' + t + '&nbsp;°C</th></tr></thead><tbody><tr><th scope="row" class="perf-afm-in">' + pa + '&nbsp;ft</th>' +
   '<td class="perf-afm-x">' + a + '<span class="perf-afm-2">' + b + '</span></td></tr></tbody></table></td></tr>';
@@ -327,14 +328,14 @@ test('Rechenweg K2: genauer Aufbau und Wortlaut, direkt darunter der Pflichthinw
   const expected = '<details class="perf-details"><summary>Rechenweg und Quellen</summary><div class="perf-calc">' +
     '<p><span class="perf-calc-h">Eingaben:</span> Gewicht 1\'157&nbsp;kg (maximales Abfluggewicht) · Druckhöhe 1\'630&nbsp;ft (QNH 1018,0&nbsp;hPa, Platzhöhe 1\'759&nbsp;ft) · Temperatur 15,0&nbsp;°C · Piste trocken gerechnet</p>' +
     '<p><span class="perf-calc-h">Piste 30</span> (304° rechtweisend) · Gegenwind 7,76&nbsp;kt, abgerundet 7&nbsp;kt</p>' +
-    '<table class="perf-steps"><thead><tr><th></th><th scope="col">Rollstrecke</th><th scope="col">über 15 m</th></tr></thead>' +
+    '<table class="perf-steps">' +
     '<tbody><tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">Start <span class="perf-steps-src">· Supplement, Figure 5-1a (Section 5b), Seite 5b-3 · Tabelle 1\'157&nbsp;kg</span></th></tr>' +
-    legendRow('m') + oneCell('2\'000', '20', '306', '479') + row('Tabellenwert', '306&nbsp;m', '479&nbsp;m') +
+    legendRow('m') + oneCell('2\'000', '20', '306', '479') + START_COLS + row('Tabellenwert', '306&nbsp;m', '479&nbsp;m') +
     row('Gegenwind 7&nbsp;kt: −10&nbsp;% je 9&nbsp;kt, abgerundet −7&nbsp;%', '284,58&nbsp;m', '445,47&nbsp;m') +
     row('Gras +15&nbsp;% von 306&nbsp;m = +45,9&nbsp;m', '330,48&nbsp;m', '491,37&nbsp;m') +
     '<tr class="perf-steps-res"><th scope="row">aufgerundet</th><td>331&nbsp;m</td><td>492&nbsp;m</td></tr></tbody>' +
     '<tbody><tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">Landung <span class="perf-steps-src">· Grundhandbuch, Figure 5-11, Seite 5-24 · maximales Landegewicht 1\'157&nbsp;kg</span></th></tr>' +
-    landingRows('ft') + oneCell('2\'000', '20', '630', '1\'420') + row('Tabellenwert', '630&nbsp;ft', '1\'420&nbsp;ft') +
+    landingRows('ft') + oneCell('2\'000', '20', '630', '1\'420') + LAND_COLS + row('Tabellenwert', '630&nbsp;ft', '1\'420&nbsp;ft') +
     row('Gegenwind 7&nbsp;kt: −10&nbsp;% je 9&nbsp;kt, abgerundet −7&nbsp;%', '585,9&nbsp;ft', '1\'320,6&nbsp;ft') +
     row('Gras +45&nbsp;% von 630&nbsp;ft = +283,5&nbsp;ft', '869,4&nbsp;ft', '1\'604,1&nbsp;ft') +
     row('in Meter (× 0,3048)', '265&nbsp;m', '488,93&nbsp;m') +
@@ -469,7 +470,8 @@ test('Rechenweg gleich Rechnung: alle Kontrollfälle – Eingaben, Tabellenables
   // Zeile je Starttabelle in 24 Fällen (je eine Tabelle, darum 24 Zeilen mehr als vor der Gewichtseingabe: 556 + 24).
   // VERSION 8 (Tabellenausschnitt): je Phase die Legende (+118); abgelesen Ausschnitt und «Tabellenwert» statt einer
   // Tabellenzeile (80 Phasen, +80), interpoliert Ausschnitt statt zwei Tabellenzeilen (38 Phasen, −38): 580 + 160 = 740
-  assert.deepEqual(stats, { cases: 64, noResult: 5, tables: 59, merged: 28, phases: 118, rows: 913, values: 109, noValue: 9, notes: 24, interp: 38 }, 'Abdeckung');
+  // VERSION 15: Titelzeile auch im Block Start (59 Phasen, +59): 913 + 59 = 972
+  assert.deepEqual(stats, { cases: 64, noResult: 5, tables: 59, merged: 28, phases: 118, rows: 972, values: 109, noValue: 9, notes: 24, interp: 38 }, 'Abdeckung');
 });
 
 /* ── Zusammenfassen, Sonderzeilen ─────────────────────────── */
@@ -551,7 +553,7 @@ test('Rechenweg: Rechenfehler in einer Phase (Schlussprobe des Kerns) – Tabell
   const row = (label, a, b) => '<tr><th scope="row">' + label + '</th><td>' + a + '</td><td>' + b + '</td></tr>';
   const calc = calcOf(html);
   assert.ok(calc.includes('<tbody><tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">Landung <span class="perf-steps-src">· Grundhandbuch, Figure 5-11, Seite 5-24 · maximales Landegewicht 1\'157&nbsp;kg</span></th></tr>' +
-    landingRows('ft') + oneCell('2\'000', '20', '630', '1\'420') + row('Tabellenwert', '630&nbsp;ft', '1\'420&nbsp;ft') +
+    landingRows('ft') + oneCell('2\'000', '20', '630', '1\'420') + LAND_COLS + row('Tabellenwert', '630&nbsp;ft', '1\'420&nbsp;ft') +
     row('Gegenwind 7&nbsp;kt: −10&nbsp;% je 9&nbsp;kt, abgerundet −7&nbsp;%', '585,9&nbsp;ft', '1\'320,6&nbsp;ft') +
     '<tr><th scope="row">Rechenfehler</th><td class="perf-nov" colspan="2">kein Wert</td></tr></tbody></table>'), calc);
   // Der Start bleibt mit Ergebnis; die Karte zeigt für die Landung keinen Wert; der Pflichthinweis steht am Schluss
@@ -690,10 +692,10 @@ test('CSS des Rechenwegs: Zahlen ohne Umbruch, Beschriftung mit Umbruch, höchst
   assert.equal(rule('.perf-steps th, .perf-steps td'), 'padding: 3px 0 3px 10px; text-align: right; vertical-align: top; font-weight: 400;');
   assert.equal(rule('.perf-steps th:first-child, .perf-steps td:first-child'), 'padding-left: 0; text-align: left;');
   assert.equal(rule('.perf-steps td'), 'color: var(--text); white-space: nowrap;');
-  assert.equal(rule('.perf-steps thead th'), 'font-size: 0.7rem; font-weight: 600; vertical-align: bottom; white-space: nowrap;');
+  assert.equal(rule('.perf-steps .perf-steps-cols th'), 'font-size: 0.7rem; font-weight: 600; vertical-align: bottom; white-space: normal;');
   assert.equal(rule('.perf-steps td.perf-steps-note'), 'color: var(--text-muted); white-space: normal;');
   assert.equal(rule('.perf-steps td.perf-nov'), 'color: #f87171;');
-  ['.perf-skip', '.perf-calc ul', '.perf-calc li', '.perf-cond.perf-warn div + div'].forEach((s) => assert.equal(rule(s), null, 'Regel ' + s));
+  ['.perf-steps thead th', '.perf-skip', '.perf-calc ul', '.perf-calc li', '.perf-cond.perf-warn div + div'].forEach((s) => assert.equal(rule(s), null, 'Regel ' + s));
   const html = calcOf(render(wxPfa({ rain1hMm: 0.4 }), { aircraft: P2010, detailsOpen: true }));
   (html.match(/class="[^"]*"/g) || []).forEach((c) => c.slice(7, -1).split(' ').forEach((k) => assert.ok(k.startsWith('perf-'), 'Klasse ' + k)));
   assert.ok(!/ style=| id=|#[0-9a-f]{6}|var\(--/.test(html), 'Farbe, style oder id im Rechenweg');

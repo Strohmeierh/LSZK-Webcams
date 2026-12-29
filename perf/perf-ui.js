@@ -44,6 +44,8 @@
    VERSION 14 (Wunsch des Benutzers vom 28.12.2026): Bei der Landung heisst die zweite Strecke "gesamt ab 15 m Höhe" statt
    "über 15 m" (sie wurde als zweite Rollstrecke gelesen), in der Kurzzeile "gesamt" und der Rechenweg nennt den Flug bis zum
    Aufsetzen als eigene Zeile (flightRows). Der Start, die Zahlen und die Farben sind unverändert.
+   VERSION 15 (Wunsch des Benutzers vom 29.12.2026): Im Rechenweg stehen die Spaltentitel bei Start und Landung direkt über
+   den Werten statt über dem Tabellenausschnitt (colsRow), nach jedem Ausschnitt neu. Zahlen und Texte sind unverändert.
    Browser: window.LszkPerf = { update, version, _tick }. Node: reine Funktionen für die Tests.
    VERSION gleich dem ?v= in index.html und in perf/perf.js halten.
    Browsercode in ES2015, ohne Optional Chaining, Nullish Coalescing und Lookbehind. */
@@ -56,7 +58,7 @@
 }(typeof self !== 'undefined' ? self : this, function (core) {
   'use strict';
 
-  var VERSION = 14;
+  var VERSION = 15;
 
   var STALE_MIN = 45;          // Messwerte älter: keine Zahlen
   var FUTURE_MIN = 5;          // Messzeit weiter in der Zukunft: keine Zahlen
@@ -122,6 +124,7 @@
     // Landung: die zweite Strecke gilt aus 15 m Höhe bis zum Stillstand, sie ist keine zweite Rollstrecke (VERSION 14)
     calcAfmLanding: 'oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe oder der abgelesene Wert',
     landTotal: 'gesamt ab 15&nbsp;m Höhe',
+    startTotal: 'über 15&nbsp;m',   // Spaltentitel beim Start
     landTotalBr: 'gesamt ab<br>15&nbsp;m Höhe',   // als Spaltentitel und unter der Zahl: fester Umbruch, sonst wird die Spalte zu breit
     landFlight: 'davon Flug ab 15&nbsp;m Höhe bis zum Aufsetzen',
     landSameRoll: 'Die Rollstrecke ist in beiden Werten dieselbe.',
@@ -268,7 +271,6 @@
     '.perf-steps th, .perf-steps td { padding: 3px 0 3px 10px; text-align: right; vertical-align: top; font-weight: 400; }',
     '.perf-steps th:first-child, .perf-steps td:first-child { padding-left: 0; text-align: left; }',
     '.perf-steps td { color: var(--text); white-space: nowrap; }',
-    '.perf-steps thead th { font-size: 0.7rem; font-weight: 600; vertical-align: bottom; white-space: nowrap; }',
     // Spaltentitel im Block Landung wie der Tabellenkopf, der lange Titel darf umbrechen
     '.perf-steps .perf-steps-cols th { font-size: 0.7rem; font-weight: 600; vertical-align: bottom; white-space: normal; }',
     '.perf-steps tbody tr { border-top: 1px solid var(--card-border); }',
@@ -1192,13 +1194,13 @@
   // Ablesung einer Tabelle: der Ausschnitt, danach der Wert in den Spalten der Schritt-Tabelle («interpoliert für 15,0 °C»
   // bzw. «Tabellenwert»). pre: Gewicht der Tabelle, wenn zwischen zwei Starttabellen interpoliert wird («1'134 kg»), sonst
   // leer; dann steht der Wert nur im Ausschnitt (die Zeile «interpoliert für … kg» folgt in stepRows).
-  function lookupRows(lk, u, pre, up) {
+  function lookupRows(lk, u, pre, up, land) {
     var h = '<tr class="perf-steps-afm"><td colspan="3">' + afmTable(lk, pre) + '</td></tr>';
     if (pre) return h;
     var label = lk.interpolated ? 'interpoliert für ' + inputText(lk) : 'Tabellenwert';
     // Tabelle mit «Abheben bis 15 m» (VERSION 11): die Spalte «über 15 m» ist Rollstrecke + diesen Wert
     if (isNum(lk.values.airbornePhase)) label += '; über 15&nbsp;m = Rollstrecke + ' + fmtExact(lk.values.airbornePhase) + '&nbsp;' + u;
-    return h + stepRow(label, lk.values, u, up);
+    return h + colsRow(land) + stepRow(label, lk.values, u, up);
   }
 
   // Zeile eines Schritts: Beschriftung, Rollstrecke, Strecke über 15 m
@@ -1255,7 +1257,7 @@
         : ' · maximales Landegewicht ' + fmtInt(mass.maxKg) + '&nbsp;kg';
     }
     return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL[ph] + (str(ch.labelDe) ? ' ' + esc(ch.labelDe) : '') +
-      ' <span class="perf-steps-src">· ' + where.join(', ') + add + '</span></th></tr>' + (land && p.lookup ? landingCols() : '') + stepRows(p, ch, land) + (land ? flightRows(p) : '') + (extra || '');
+      ' <span class="perf-steps-src">· ' + where.join(', ') + add + '</span></th></tr>' + stepRows(p, ch, land) + (land ? flightRows(p) : '') + (extra || '');
   }
 
   // Block einer weiteren Starttabelle zur Information (VERSION 11): gleiche Quelle und gleiche Schritte wie der Start
@@ -1269,10 +1271,11 @@
       ' <span class="perf-steps-src">· ' + where.join(', ') + '</span></th></tr>' + stepRows(v.takeoff, ch);
   }
 
-  /* Landung (VERSION 14): eigene Spaltentitel, weil die zweite Spalte dort die gesamte Strecke aus 15 m Höhe bis zum
-     Stillstand ist (Flug bis zum Aufsetzen + Rollstrecke) und nach dem Ergebnis der Flug allein. */
-  function landingCols() {
-    return '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">' + TEXT.landTotalBr + '</th></tr>';
+  /* Spaltentitel direkt über der ersten Wertzeile nach einem Ausschnitt (VERSION 15). Die zweite Spalte ist beim Start die
+     Strecke über 15 m, bei der Landung die gesamte Strecke aus 15 m Höhe bis zum Stillstand (Flug bis zum Aufsetzen +
+     Rollstrecke) und nach dem Ergebnis der Flug allein. */
+  function colsRow(land) {
+    return '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">' + (land ? TEXT.landTotalBr : TEXT.startTotal) + '</th></tr>';
   }
 
   // Flug = gesamt − Rollstrecke der aufgerundeten Werte, damit die Summe mit den angezeigten Zahlen aufgeht. Die Notiz nennt
@@ -1309,11 +1312,11 @@
     h += noteRow('AFM-Tabelle in ' + u + ': ' + (isNum(lk.values.airbornePhase) ? TEXT.calcAfmAirborne : (land ? TEXT.calcAfmLanding : TEXT.calcAfm)));
     if (lk.mass) {
       var mm = lk.mass;
-      h += lookupRows(mm.upper, u, fmtInt(mm.upperKg) + '&nbsp;kg', false) +
-        lookupRows(mm.lower, u, fmtInt(mm.lowerKg) + '&nbsp;kg', false) +
-        stepRow('interpoliert für ' + fmtInt(mm.kg) + '&nbsp;kg', p.table, u, last === 'table');
+      h += lookupRows(mm.upper, u, fmtInt(mm.upperKg) + '&nbsp;kg', false, land) +
+        lookupRows(mm.lower, u, fmtInt(mm.lowerKg) + '&nbsp;kg', false, land) +
+        colsRow(land) + stepRow('interpoliert für ' + fmtInt(mm.kg) + '&nbsp;kg', p.table, u, last === 'table');
     } else {
-      h += lookupRows(lk, u, '', last === 'table');
+      h += lookupRows(lk, u, '', last === 'table', land);
     }
     if (!p.ok && p.reason === 'headwind-limit') return h + stopRow('Gegenwind ' + w.kt + '&nbsp;kt: über ' + fmtInt(p.limitKt) + '&nbsp;kt');
     if (w.kt >= 1 && w.applied) {
@@ -1368,7 +1371,7 @@
   }
 
   function stepsTable(rw, ac, mass, byMass) {
-    return '<table class="perf-steps"><thead><tr><th></th><th scope="col">Rollstrecke</th><th scope="col">über 15 m</th></tr></thead>' +
+    return '<table class="perf-steps">' +
       core.PHASES.map(function (ph) {
         var h = '<tbody>' + phaseRows(ph, rw[ph], ac, mass, ph === 'takeoff' && byMass ? byMassRow(rw) : '') + '</tbody>';
         if (ph === 'takeoff') (rw.takeoffVariants || []).forEach(function (v) { h += '<tbody>' + variantRows(v, ac) + '</tbody>'; });
