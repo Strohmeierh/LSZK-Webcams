@@ -719,8 +719,8 @@ test("Gewichtszeile: Wert mit acht Nachkommastellen mit «≈» (P2010 1'111 kg,
   assert.ok(!t.includes('334,7946'), 'nicht als exakt');
 });
 
-// Spaltentitel im Block Landung (VERSION 14)
-const LAND_COLS = '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">gesamt ab<br>15&nbsp;m Höhe</th></tr>';
+// Spaltentitel direkt über der ersten Wertzeile (VERSION 15)
+const COLS = (landing) => '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">' + (landing ? 'gesamt ab<br>15&nbsp;m Höhe' : 'über 15&nbsp;m') + '</th></tr>';
 
 test('Rechenweg (linear): Ausschnitte wie im AFM (Grenzen, Eingabe, Zellen), jede Interpolation aus den angezeigten Zahlen nachgerechnet', () => {
   let checked = 0, cells = 0;
@@ -755,8 +755,9 @@ test('Rechenweg (linear): Ausschnitte wie im AFM (Grenzen, Eingabe, Zellen), jed
         const tableOf = (kg) => (phase === 'landing' ? ac.charts.landing.table : startTables(ac).find((x) => x.kg === (kg === null ? tableKgShown : kg)).table);
         // direkt nach dem Kopf der Phase die Legende, dann der erste Ausschnitt
         const unit = tableOf(null).outputs[0].unit;
-        assert.ok(tb.slice(tb.indexOf('</tr>') + 5).startsWith((phase === 'landing' ? LAND_COLS : '') + '<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + unit + ': ' +
+        assert.ok(tb.slice(tb.indexOf('</tr>') + 5).startsWith('<tr><td class="perf-steps-note" colspan="3">AFM-Tabelle in ' + unit + ': ' +
           (phase === 'landing' ? ui.TEXT.calcAfmLanding : ui.TEXT.calcAfm) + '</td></tr><tr class="perf-steps-afm">'), label + ': Legende vor dem Ausschnitt');
+        assert.ok(new RegExp('</table></td></tr>' + COLS(phase === 'landing') + '<tr><th scope="row">(?:interpoliert für |Tabellenwert)').test(tb), label + ': Spaltentitel zwischen Ausschnitt und Wertzeile');
         const perTable = {};
         let inputsText = null;
         afmTables(tb).forEach((g) => {

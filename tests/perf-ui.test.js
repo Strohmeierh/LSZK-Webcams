@@ -14,7 +14,7 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
 // prüft tests/perf-interpolation.test.js.
 const { alteAblesung } = require('./helpers/ablesung.js');
 // Tabellenausschnitte im Rechenweg (VERSION 8): Kurzformat und Text ohne Ausschnitte (tests/helpers/afm.js)
-const { afmGrids, withoutAfm, legend, legendLanding } = require('./helpers/afm.js');
+const { afmGrids, withoutAfm, legend, legendLanding, titles, titlesLanding } = require('./helpers/afm.js');
 const C172D = alteAblesung(readJson('perf/aircraft/c172d.json'));
 const P2010 = alteAblesung(readJson('perf/aircraft/p2010.json'));
 const C152 = alteAblesung(readJson('perf/aircraft/c152.json'));
@@ -323,10 +323,10 @@ test('Tecnam (K8): Kopf, Zahlen, Faktorzeile, interpolierter Rechenweg, Pflichth
     " ‖ 0 °C | [15,0 °C] | 25 °C ‖ [2'000 ft]: ~242/526 | *255,2/539,2* | ~264/548"
   ]);
   const tw = text(withoutAfm(html));
-  assert.ok(tw.includes("Start · AFM, Section 5, Ziffer 7, Seite APV5-8 · Tabelle 1'160 kg " + legend('m') + ' interpoliert für 15,0 °C 401,2 m 706 m ' +
+  assert.ok(tw.includes("Start · AFM, Section 5, Ziffer 7, Seite APV5-8 · Tabelle 1'160 kg " + legend('m') + ' ' + titles + ' interpoliert für 15,0 °C 401,2 m 706 m ' +
     'Gegenwind 7 kt: −10 m je kt = −70 m 331,2 m 636 m Gras +10 % von 401,2 m = +40,12 m 371,32 m 676,12 m Faktor für Abweichungen im Betrieb × 1,10 408,46 m 743,74 m aufgerundet 409 m 744 m ' +
     "Über 15 m je Starttabelle: 1'160 kg 744 m · 1'060 kg 590 m · 960 kg 453 m Landung"), tw);
-  assert.ok(tw.includes("Landung · AFM, Section 5, Ziffer 11, Seite APV5-17 · maximales Landegewicht 1'160 kg " + legendLanding('m') + ' interpoliert für 15,0 °C 255,2 m 539,2 m ' +
+  assert.ok(tw.includes("Landung · AFM, Section 5, Ziffer 11, Seite APV5-17 · maximales Landegewicht 1'160 kg " + legendLanding('m') + ' ' + titlesLanding + ' interpoliert für 15,0 °C 255,2 m 539,2 m ' +
     'Gegenwind 7 kt: −4 m je kt = −28 m 227,2 m 511,2 m Gras +10 % von 255,2 m = +25,52 m 252,72 m 536,72 m Faktor für Abweichungen im Betrieb × 1,67 422,05 m 896,33 m aufgerundet 423 m 897 m ' +
     'davon Flug ab 15 m Höhe bis zum Aufsetzen 474 m Die Rollstrecke ist in beiden Werten dieselbe. Laut AFM-Tabelle sind es 284 m Flug, danach geändert durch den Faktor.'), tw);
   assert.ok(t.includes(ui.TEXT.advice) && !t.includes('Doc. No.') && !t.includes('Die Spalte ISA'), t);
@@ -338,7 +338,7 @@ test('Tecnam nass durch Regen: Hinweis ohne Zuschlag, Zahlen unverändert, Gewic
   assert.ok(text(block(html, '30')).includes('Start 409 m 744 m'));
   html = render(wxPfa({ tempC: 10.8, qnhHpa: 998.2, windDir: 247, windKt: 8.7 }), { aircraft: P2010 });   // K21
   assert.equal(afmGrids(html)[0], " ‖ 0 °C | [10,8 °C] | 25 °C ‖ [3'000 ft]: ~384/678 | *422,88/743,664* | ~474/830");
-  assert.ok(has(withoutAfm(html), legend('m') + ' interpoliert für 10,8 °C 422,88 m 743,664 m'), text(html));
+  assert.ok(has(withoutAfm(html), legend('m') + ' ' + titles + ' interpoliert für 10,8 °C 422,88 m 743,664 m'), text(html));
   assert.ok(text(block(html, '30')).includes('Start 468 m 821 m') && text(block(html, '30')).includes('Landung 453 m 927 m'));
   html = render(wxPfa({ tempC: -30, windKt: 0 }), { aircraft: P2010 });                                  // T3
   // unter der kleinsten Spalte (−25 °C): diese abgelesen, eine Zelle, Wertzeile «Tabellenwert»
@@ -368,9 +368,9 @@ test('Cessna 152 trocken (C2): Auswahl mit fünf Mustern, Kopf, Zahlen, Rechenwe
   // Ausschnitte (alte Ableseregel: nächsthöherer Tabellenwert in beiden Achsen, also je eine Zelle), Werte in ft
   assert.deepEqual(afmGrids(html), [" ‖ [20 °C] ‖ [2'000 ft]: *910/1'690*", " ‖ [20 °C] ‖ [2'000 ft]: *520/1'270*"]);
   const tw = text(withoutAfm(html));
-  assert.ok(tw.includes("Start · Handbuch, Figure 5-4, Seite 5-11 " + legend('ft') + " Tabellenwert 910 ft 1'690 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 846,3 ft 1'571,7 ft " +
+  assert.ok(tw.includes("Start · Handbuch, Figure 5-4, Seite 5-11 " + legend('ft') + ' ' + titles + " Tabellenwert 910 ft 1'690 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 846,3 ft 1'571,7 ft " +
     "Gras +15 % von 910 ft = +136,5 ft 982,8 ft 1'708,2 ft in Meter (× 0,3048) 299,56 m 520,66 m aufgerundet 300 m 521 m"), tw);
-  assert.ok(tw.includes("Landung · Handbuch, Figure 5-10, Seite 5-19 " + legendLanding('ft') + " Tabellenwert 520 ft 1'270 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 483,6 ft 1'181,1 ft " +
+  assert.ok(tw.includes("Landung · Handbuch, Figure 5-10, Seite 5-19 " + legendLanding('ft') + ' ' + titlesLanding + " Tabellenwert 520 ft 1'270 ft Gegenwind 7 kt: −10 % je 9 kt, abgerundet −7 % 483,6 ft 1'181,1 ft " +
     "Gras +45 % von 520 ft = +234 ft 717,6 ft 1'415,1 ft in Meter (× 0,3048) 218,73 m 431,33 m aufgerundet 219 m 432 m " +
     'davon Flug ab 15 m Höhe bis zum Aufsetzen 213 m Die Rollstrecke ist in beiden Werten dieselbe. Laut AFM-Tabelle sind es 750 ft Flug, danach geändert durch den Gegenwind und die Umrechnung in Meter.'), tw);
   ['KIAS', 'D1170-1-13PH', 'F1521792', 'Für nasses Gras nennt das AFM', 'keine Interpolation', '757,5 kg'].forEach((s) => assert.ok(!t.includes(s), 'nicht mehr angezeigt: ' + s));
