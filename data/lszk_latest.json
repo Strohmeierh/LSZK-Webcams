@@ -1,6 +1,6 @@
 {
-  "fetched_at_utc": "2026-12-31T08:01:17+00:00",
-  "station_last_received_utc": "2026-12-31T08:00:32+00:00",
+  "fetched_at_utc": "2026-12-31T08:11:12+00:00",
+  "station_last_received_utc": "2026-12-31T08:10:35+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
     "windDirection": null,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": null,
     "temperature": "0",
     "hiTemp": "8",
-    "hiTempDate": 1798675036826,
+    "hiTempDate": 1798675032749,
     "loTemp": "-68",
-    "loTempDate": 1798682116826,
+    "loTempDate": 1798682112749,
     "wind": "0",
     "gust": "12",
-    "gustAt": 1798675456826,
+    "gustAt": 1798675452749,
     "humidity": "0",
     "rain": "0.4",
     "seasonalRain": "678.4",
-    "barometer": "1002.5",
+    "barometer": "1002.3",
     "barometerTrend": "Steady",
-    "lastReceived": 1798704032000,
+    "lastReceived": 1798704635000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1798704032000,
+    "lastReceived": 1798704635000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1002.5,
-        "value": 1002.5,
-        "convertedValue": "1002.5",
+        "reportedValue": 1002.3,
+        "value": 1002.3,
+        "convertedValue": "1002.3",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -722,13 +722,13 @@
       {
         "sensorDataName": "Rain",
         "rawValues": {
-          "DAY": 0.4,
           "MONTH": 35.8,
+          "DAY": 0.4,
           "YEAR": 678.4
         },
         "convertedValues": {
-          "DAY": "0.4",
           "MONTH": "35.8",
+          "DAY": "0.4",
           "YEAR": "678.4"
         },
         "assocSensorDataTypeId": null,
@@ -737,13 +737,13 @@
       {
         "sensorDataName": "ET",
         "rawValues": {
-          "DAY": 0.0,
           "MONTH": 0.0,
+          "DAY": 0.0,
           "YEAR": 0.0
         },
         "convertedValues": {
-          "DAY": "0.0",
           "MONTH": "0.0",
+          "DAY": "0.0",
           "YEAR": "0.0"
         },
         "assocSensorDataTypeId": null,
