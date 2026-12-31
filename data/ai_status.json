@@ -1,24 +1,24 @@
 {
   "stats": {
     "month": "2026-12",
-    "cost_month_usd": 23.6409,
+    "cost_month_usd": 23.507,
     "attempts_month": 91,
     "date": "2026-12-31",
-    "cost_today_usd": 0.4,
+    "cost_today_usd": 0.2661,
     "attempts_today": 1,
     "budget_month_usd": 80.0,
-    "reserved_usd": 0.4
+    "reserved_usd": 0.0
   },
   "schema_version": 1,
-  "ok": false,
+  "ok": true,
   "attempted_at_utc": "2026-12-31T07:44:07+00:00",
   "slot": "sunrise",
   "reserved_run": "52925538831.1",
-  "fail_streak": 1,
-  "error": "Versuch läuft oder wurde abgebrochen (kein Ergebnis gespeichert)",
+  "fail_streak": 0,
+  "error": null,
   "sun": {
     "rise": "08:12",
-    "set": "16:42"
+    "set": "16:43"
   },
   "inputs": {
     "kameras": [
@@ -40,65 +40,65 @@
     "fehlend": [],
     "fehler": []
   },
-  "generated_at_utc": "2026-12-30T14:04:18+00:00",
+  "generated_at_utc": "2026-12-31T07:44:13+00:00",
   "model": "claude-opus-5-5",
   "served_by": "claude-opus-5-5",
   "effort": "medium",
-  "request_id": "req_011CiY35fRnkpt5xkJ2cVLGF",
+  "request_id": "req_011CiZRugEpD3qxWRFEYf2LZ",
   "usage": {
-    "input_tokens": 37507,
-    "output_tokens": 5485,
+    "input_tokens": 37440,
+    "output_tokens": 5817,
     "cache_creation_input_tokens": 0,
     "cache_read_input_tokens": 0,
     "attempts": 1,
-    "cost_usd": 0.2597
+    "cost_usd": 0.2661
   },
   "briefing": {
-    "headline": "Föhn-Index +7 hPa, Wolken um 4'700 m MSL",
-    "fgzo_hinweis": "FGZO-Hinweis: Auf Piste 12 und 30 je Pilot nur 1 Start und 1 Landung; Rollweg gesperrt, Backtrack auf der Piste ohne Wasserlachen zu überrollen; Wenden nur am Pistenende.",
-    "text": "Am Platz Wind aus Süd mit 4 kt, Böen bis 7 kt, 6.9 °C bei Taupunkt 2.0 °C, der Druck fällt um 3.4 hPa in 3 h; Föhn-Index +7 hPa, Südföhn wahrscheinlich. Mittelhohe und hohe Bewölkung mit Lücken, Basis laut METAR um 4'700 m MSL, Sicht 33 km (Mürtschenstock), Voralpen und Glarner Alpen frei, am Hauptkamm der Gotthard im Südstau in Wolken, die Bündner Gipfel frei. Prognose: stark bewölkt durch mittelhohe Wolken, Regenwahrscheinlichkeit der nächsten 3 h 0 %, Wind auf 3'000 m MSL um 43 kt aus Westsüdwest; ab etwa 21 Uhr sinkende Sicht und gegen 02 Uhr Regen wahrscheinlich. DABS für Mi 30.12. (Version 3, herausgegeben 12:45 LT): W3286/26 01:00–00:59 (+1) LT, FL130 bis FL150, Obergrenze Luftraum E über den Alpen FL150.",
-    "lage": "maessig"
+    "headline": "Platz gesperrt (nur Heli), Regen, Basis um 1'000 m MSL",
+    "fgzo_hinweis": "",
+    "text": "Platz gesperrt: nur Helikopterbetrieb. Am Platz leichter Regen bei 5 °C und Taupunkt 5 °C, Wind aus Südost mit 4 kt, Böen bis 7 kt; bedeckt mit Basis um 1'000 m MSL, Bachtel in Wolken, Sicht 7 km (Höchi). Voralpen und Glarner Alpen verhangen, am Hauptkamm Oberalp–Gotthard Gipfel weitgehend frei; Föhn-Index +5 hPa. Prognose: Regen wahrscheinlich (98 % in den nächsten 3 h), gegen 12 Uhr Drehung auf West mit Böen bis 26 kt und Nullgrad gegen 1'000 m MSL, ab 16 Uhr Auflockerung, 17–18 Uhr fast wolkenlos, ab 19 Uhr wieder stark bewölkt. DABS für Do 31.12. (Version 1, herausgegeben am Vortag, 30.12. 15:25 LT): W3286/26 01:00–00:59 (+1) LT, FL130 bis FL150, Obergrenze Luftraum E über den Alpen FL150.",
+    "lage": "schlecht"
   },
   "himmel": {
-    "bedeckung_achtel": 6,
-    "wolkenbasis_m": 4700,
-    "basis_quelle": "metar",
-    "sicht": "gut",
-    "sicht_km": 33,
-    "nebel": "kein",
+    "bedeckung_achtel": 8,
+    "wolkenbasis_m": 1000,
+    "basis_quelle": "kombiniert",
+    "sicht": "maessig",
+    "sicht_km": 7,
+    "nebel": "dunst",
     "nebel_obergrenze_m": null,
     "alpen": "teilweise",
     "schneegrenze_m": null,
-    "niederschlag": "kein",
+    "niederschlag": "am_platz",
     "zusammenfassung": "",
     "regionen": [
       {
         "region": "platz",
-        "zustand": "Piste wirkt feucht, Windsack zeigt schwachen Wind."
+        "zustand": "Vorfeld und Rollwege nass, Pfützen auf der Wendefläche am Pistenanfang 30."
       },
       {
         "region": "zuercher_oberland",
-        "zustand": "Oberlandhügel frei, Raureif in den Wäldern um den Bachtel, leichter Dunst über dem Obersee."
+        "zustand": "Bachtelturm auf 1'180 m MSL in der Wolke, Oberland-Kuppen eingehüllt."
       },
       {
         "region": "voralpen",
-        "zustand": "Speer und Hirzli-Kette frei, Kämme verschneit, Säntis über den Wolken des Toggenburgs frei."
+        "zustand": "Hänge der Linthebene nur bis etwa 900 m MSL sichtbar, Speer und Säntis in Wolken, über dem Zürichsee dichter Dunst."
       },
       {
         "region": "glarner_alpen",
-        "zustand": "Kette Sardona–Vorab–Hausstock frei, Tödi von Norden sichtbar, Talflanken im Grosstal nur oben verschneit."
+        "zustand": "Grosstal unter der Decke einsehbar, Tödi zwischen Wolken erkennbar; Schabell auf 2'015 m MSL in der Wolke."
       },
       {
         "region": "zentralalpen",
-        "zustand": "Klausen frei; am Gotthard Basis um 2'500 m MSL, Wolken quellen von Süden über die Gotthardgruppe."
+        "zustand": "Am Klausen Aufhellungen mit Wolken an den Gipfeln, am Oberalp Gipfel um 3'000 m MSL unter hoher Bewölkung sichtbar."
       },
       {
         "region": "graubuenden",
-        "zustand": "Gipfel bis Bernina frei, mittelhohe Bewölkung deutlich über den Gipfeln."
+        "zustand": "Parpaner Rothorn und Jakobshorn in der Wolke, Basis unter 2'550 m MSL."
       },
       {
         "region": "alpensuedseite",
-        "zustand": "Leventina bedeckt, Wolken an den Gipfeln der Campo-Tencia-Gruppe um 2'800–3'000 m MSL, Südstau."
+        "zustand": "Leventina mit Talnebelfetzen, Gipfel der Campo-Tencia-Gruppe teils verhüllt."
       }
     ]
   },
@@ -107,9 +107,9 @@
       "titel": "Speck – Runway 30",
       "key": "https://wsrv.nl/?url=fgzo.ch/webcam/images/fgzo.jpg",
       "bildalter_min": 1,
-      "satz": "Hohe und mittelhohe Schleierwolken mit Lücken, Graspiste feucht glänzend, kein Flugbetrieb.",
+      "satz": "Geschlossene Wolkendecke, Graspiste nass, Wald am Horizont gut erkennbar.",
       "tags": [
-        "sonnig",
+        "bedeckt",
         "nasse_piste"
       ],
       "problem": "keins"
@@ -118,20 +118,23 @@
       "titel": "Speck – Tankstelle",
       "key": "https://wsrv.nl/?url=fgzo.ch/webcam/images/fgzo2.jpg",
       "bildalter_min": 1,
-      "satz": "Cirren und Altocumulus, Bachtel klar erkennbar, Windsack schwach angehoben, Vorfeld trocken.",
+      "satz": "Vorfeld nass, Windsack schwach angehoben, Oberland-Hügel dunstig mit Kuppen in Wolken.",
       "tags": [
-        "sonnig"
+        "bedeckt",
+        "tiefe_wolken",
+        "nasse_piste",
+        "niederschlag"
       ],
       "problem": "keins"
     },
     {
       "titel": "Bachtel",
       "key": "https://wsrv.nl/?url=bachtel.it-wms.com/panorama1_raw.jpg",
-      "bildalter_min": 29,
-      "satz": "Glarner Alpen und Säntisgebiet frei, mittelhohe Bewölkung, leichter Dunst über dem Obersee, Raureif im Wald.",
+      "bildalter_min": 9,
+      "satz": "Turm in der Wolke, darunter nur Hinwil schemenhaft, Basis unter 1'150 m MSL.",
       "tags": [
-        "bedeckt",
-        "dunst"
+        "in_wolke",
+        "tiefe_wolken"
       ],
       "problem": "keins"
     },
@@ -139,28 +142,33 @@
       "titel": "Wangen-Lachen – Cam 1",
       "key": "cam1",
       "bildalter_min": 4,
-      "satz": "Speer und Mürtschenstock klar erkennbar, Cirren und Altocumulus, Gipfel frei.",
+      "satz": "Wolken hängen an den Hängen um 1'000 m MSL, Speer verdeckt, Vorfeld nass.",
       "tags": [
-        "sonnig"
+        "tiefe_wolken",
+        "bedeckt",
+        "nasse_piste"
       ],
       "problem": "keins"
     },
     {
       "titel": "Rapperswil",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/91/1614073791/current/original/1614073791.jpg",
-      "bildalter_min": 4,
-      "satz": "Mürtschenstock und Hirzli-Kette frei und verschneit, See ruhig, keine tiefen Wolken.",
-      "tags": [],
+      "bildalter_min": 5,
+      "satz": "Rapperswil erkennbar, Hirzli-Kette nur schemenhaft im Dunst, Kämme in Wolken.",
+      "tags": [
+        "dunst",
+        "tiefe_wolken",
+        "bedeckt"
+      ],
       "problem": "keins"
     },
     {
       "titel": "Säntis",
       "key": "https://wsrv.nl/?url=saentis.roundshot.com/cams/156/medium",
-      "bildalter_min": 2,
-      "satz": "Churfirsten und Glarner Alpen frei, hohe Schichtbewölkung, Rheintal klar.",
+      "bildalter_min": 3,
+      "satz": "Gipfel in der Wolke, keine Fernsicht.",
       "tags": [
-        "schnee",
-        "bedeckt"
+        "in_wolke"
       ],
       "problem": "keins"
     },
@@ -168,18 +176,20 @@
       "titel": "Richtung Tödi",
       "key": "https://wsrv.nl/?url=decoral.ch/Kameratoedi.jpg",
       "bildalter_min": 4,
-      "satz": "Tödi und Talflanken frei, Cirren, Schnee nur an den oberen Flanken.",
+      "satz": "Talboden frei, Flanken bis über 1'800 m MSL sichtbar, Tödi zwischen Wolken erkennbar.",
       "tags": [
-        "sonnig"
+        "bedeckt",
+        "schnee"
       ],
       "problem": "keins"
     },
     {
       "titel": "Elm – Schabell",
       "key": "https://wsrv.nl/?url=sportbahnenelm.roundshot.com/cams/1721/medium",
-      "bildalter_min": 1,
-      "satz": "Sardona, Vorab und Hausstock frei, Pässe offen, hohe Bewölkung.",
+      "bildalter_min": 2,
+      "satz": "Station auf 2'015 m MSL in der Wolke, Hauptkette verdeckt, Neuschnee.",
       "tags": [
+        "in_wolke",
         "schnee"
       ],
       "problem": "keins"
@@ -187,11 +197,10 @@
     {
       "titel": "Klausenpass",
       "key": "https://wsrv.nl/?url=webcam.hotel-klausenpass.ch/panorama.jpg",
-      "bildalter_min": 4,
-      "satz": "Gipfel um den Klausen frei, Schächental klar, Cirren.",
+      "bildalter_min": 14,
+      "satz": "Aufhellungen über dem Schächental, Wolken an Clariden und Griessstock, tief verschneit.",
       "tags": [
-        "schnee",
-        "sonnig"
+        "schnee"
       ],
       "problem": "keins"
     },
@@ -199,11 +208,10 @@
       "titel": "Schneehüenerstock",
       "key": "https://wsrv.nl/?url=andermatt-sedrun-disentis.roundshot.com/cams/1768/medium",
       "bildalter_min": 3,
-      "satz": "Wolkenbank über der Gotthardgruppe von Süden, Surselva-Gipfel frei, Föhnmauer.",
+      "satz": "Gipfel Oberalp und Gotthard sichtbar unter hoher Bewölkung, Neuschnee.",
       "tags": [
-        "foehnzeichen",
-        "schnee",
-        "bedeckt"
+        "bedeckt",
+        "schnee"
       ],
       "problem": "keins"
     },
@@ -211,21 +219,17 @@
       "titel": "Gotthardpass",
       "key": "https://wsrv.nl/?url=webcam.afbn.ch/H_OSG_017,200_S_KAM_001_Sued.jpg",
       "bildalter_min": 4,
-      "satz": "Bedeckt, Basis um 2'500 m MSL, Gipfel teils in Wolken, Pass tief verschneit.",
-      "tags": [
-        "bedeckt",
-        "tiefe_wolken",
-        "schnee"
-      ],
-      "problem": "keins"
+      "satz": "Keine Beurteilung möglich.",
+      "tags": [],
+      "problem": "eingefroren"
     },
     {
       "titel": "Parpaner Rothorn",
       "key": "https://wsrv.nl/?url=lenzerheide.roundshot.com/cams/52/medium",
-      "bildalter_min": 2,
-      "satz": "Bündner Gipfel bis Bernina frei, mittelhohe Bewölkung über den Gipfeln.",
+      "bildalter_min": 9,
+      "satz": "Gipfel in der Wolke, Basis unter 2'850 m MSL.",
       "tags": [
-        "bedeckt",
+        "in_wolke",
         "schnee"
       ],
       "problem": "keins"
@@ -233,10 +237,10 @@
     {
       "titel": "Jakobshorn",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/30/1678358730/current/original/1678358730.jpg",
-      "bildalter_min": 15,
-      "satz": "Gipfel um Davos frei, mittelhohe Bewölkung, Kesch und Ela sichtbar.",
+      "bildalter_min": 3,
+      "satz": "Gipfel in der Wolke, Basis unter 2'550 m MSL.",
       "tags": [
-        "bedeckt",
+        "in_wolke",
         "schnee"
       ],
       "problem": "keins"
@@ -244,21 +248,21 @@
     {
       "titel": "Ambri Tarnolgio",
       "key": "https://wsrv.nl/?url=www.tarnolgio.ch/webcam00.jpg",
-      "bildalter_min": 4,
-      "satz": "Stark bewölkt, Wolken an den Gipfeln um 2'800–3'000 m MSL, Südstau.",
+      "bildalter_min": 14,
+      "satz": "Bedeckt, Talnebelfetzen in der Leventina, Gipfel teils verhüllt.",
       "tags": [
         "bedeckt",
-        "foehnzeichen"
+        "tiefe_wolken"
       ],
       "problem": "keins"
     }
   ],
   "dabs": {
     "ok": true,
-    "datum": "2026-12-30",
-    "version": 3,
-    "stand_utc": "2026-12-30T11:45:00+00:00",
-    "abgerufen_utc": "2026-12-30T12:04:04+00:00",
+    "datum": "2026-12-31",
+    "version": 1,
+    "stand_utc": "2026-12-30T14:25:00+00:00",
+    "abgerufen_utc": "2026-12-31T04:04:06+00:00",
     "quelle": "https://www.skybriefing.com/o/dabs?today",
     "filter": "Fluggebiet LSZK–Säntis–Flüela–Julier–Gotthard–Mythen mit 15 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
     "eintraege_total": 1,
@@ -281,25 +285,25 @@
     "aktuell": true,
     "abruf_fehler": null
   },
-  "slot_planned_utc": "2026-12-30T14:00:00+00:00",
+  "slot_planned_utc": "2026-12-31T07:42:10+00:00",
   "korrekturen": [],
   "thermik": null,
   "platz": {
-    "flaeche": "eingeschraenkt",
-    "grund": "offen mit Einschränkungen",
-    "text": "Platz offen mit Einschränkungen, LOW TRAFFIC, Betriebsschluss 16:48, Piste SLIPPERY WET (FGZO-Stand 30.12.2026, 08:57, letzter Abruf fehlgeschlagen)"
+    "flaeche": "gesperrt",
+    "grund": "nur Helikopterbetrieb",
+    "text": "Platz für Flächenflugzeuge gesperrt – nur Helikopterbetrieb erlaubt (FGZO-Stand 31.12.2026, 08:32)"
   },
   "open_meteo": {
     "prognose": {
       "ok": true,
-      "abgerufen_utc": "2026-12-30T13:59:14+00:00",
+      "abgerufen_utc": "2026-12-31T07:39:04+00:00",
       "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     },
     "thermik": {
       "ok": true,
-      "abgerufen_utc": "2026-12-30T13:59:14+00:00",
+      "abgerufen_utc": "2026-12-31T07:39:04+00:00",
       "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
