@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2026-12-31T08:51:16+00:00",
-  "station_last_received_utc": "2026-12-31T08:50:47+00:00",
+  "fetched_at_utc": "2026-12-31T09:01:36+00:00",
+  "station_last_received_utc": "2026-12-31T09:00:50+00:00",
   "device_token": "411b7945460c42848a14d053bb7c03c0",
   "current": {
-    "windDirection": 97,
+    "windDirection": 256,
     "forecastOverview": [
       {
         "date": "2026-12-31",
@@ -13,7 +13,7 @@
           "weatherIconUrl": "https://s3.amazonaws.com/static.weatherlink.com/images/forecast/LightRain.png",
           "temp": 5,
           "chanceofrain": 72,
-          "rainInInches": 0.03
+          "rainInInches": 0.0
         },
         "afternoon": {
           "weatherCode": 31,
@@ -52,18 +52,18 @@
     "temperatureFeelLike": "5",
     "temperature": "5",
     "hiTemp": "8",
-    "hiTempDate": 1798675036522,
+    "hiTempDate": 1798675055969,
     "loTemp": "-68",
-    "loTempDate": 1798682116522,
+    "loTempDate": 1798682135969,
     "wind": "0",
     "gust": "12",
-    "gustAt": 1798675456522,
+    "gustAt": 1798675475969,
     "humidity": "95",
     "rain": "0.4",
     "seasonalRain": "678.4",
-    "barometer": "1001.7",
+    "barometer": "1002.1",
     "barometerTrend": "Falling Slowly",
-    "lastReceived": 1798707047000,
+    "lastReceived": 1798707650000,
     "systemLocation": "Fehraltorf, ZH, CHE",
     "aqsLocation": null,
     "aqsLastReceived": null,
@@ -76,7 +76,7 @@
   },
   "summary": {
     "ownerName": null,
-    "lastReceived": 1798707047000,
+    "lastReceived": 1798707650000,
     "currConditionValues": [
       {
         "sensorDataTypeId": 7,
@@ -147,9 +147,9 @@
         "sensorDataTypeId": 17,
         "sensorDataName": "Wind Direction",
         "displayName": "Wind Direction",
-        "reportedValue": 97,
-        "value": 97,
-        "convertedValue": "97",
+        "reportedValue": 256,
+        "value": 256,
+        "convertedValue": "256",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
@@ -225,9 +225,9 @@
         "sensorDataTypeId": 26,
         "sensorDataName": "Barometer",
         "displayName": "Barometer",
-        "reportedValue": 1001.7,
-        "value": 1001.7,
-        "convertedValue": "1001.7",
+        "reportedValue": 1002.1,
+        "value": 1002.1,
+        "convertedValue": "1002.1",
         "depthLabel": null,
         "category": "main",
         "assocSensorDataTypeId": null,
